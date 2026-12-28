@@ -1,4 +1,4 @@
-import { Check, Facebook, Link2, Share2 } from 'lucide-react';
+import { Check, Facebook, Link2, Printer, Share2 } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/lib/cn';
 import { trackShare } from '../analytics/tracker';
@@ -22,8 +22,8 @@ function MessengerIcon({ className }: { className?: string }) {
 const button =
   'inline-grid size-10 place-items-center rounded-full border border-line text-ink transition-colors hover:border-lime hover-lime';
 
-/** Facebook, Messenger, X, copy link — and the native share sheet where available. */
-export function ShareButtons({ url, title, className }: { url: string; title: string; className?: string }) {
+/** Facebook, Messenger, X, copy link, print — and the native share sheet where available. */
+export function ShareButtons({ url, title, className, showPrint = false }: { url: string; title: string; className?: string; showPrint?: boolean }) {
   const [copied, setCopied] = useState(false);
   const enc = encodeURIComponent;
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
@@ -40,7 +40,7 @@ export function ShareButtons({ url, title, className }: { url: string; title: st
   }
 
   return (
-    <div className={cn('flex items-center gap-2', className)}>
+    <div className={cn('no-print flex items-center gap-2', className)}>
       <span className="mr-1 text-meta text-ink-muted">Share</span>
       <a
         className={button}
@@ -73,6 +73,11 @@ export function ShareButtons({ url, title, className }: { url: string; title: st
       <button type="button" className={button} onClick={() => void copy()} aria-label={copied ? 'Link copied' : 'Copy link'}>
         {copied ? <Check className="size-[18px] text-green-700" aria-hidden /> : <Link2 className="size-[18px]" aria-hidden />}
       </button>
+      {showPrint && (
+        <button type="button" className={button} onClick={() => window.print()} aria-label="Print article" title="Print article">
+          <Printer className="size-[18px]" aria-hidden />
+        </button>
+      )}
       {canShare && (
         <button
           type="button"

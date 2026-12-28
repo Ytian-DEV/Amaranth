@@ -87,6 +87,10 @@ export function ArticleView({
 
   return (
     <article className="pb-16">
+      <div className="print-only mb-4 border-b border-ink pb-2">
+        <p className="font-wordmark text-[18pt] tracking-[0.08em] text-ink">AMARANTH</p>
+        <p className="text-[9pt] text-ink-muted">The Official Student Media Organization of Visayas State University</p>
+      </div>
       {!article.isLive && (
         <div className="container-page pt-6">
           <Alert tone="info">
@@ -111,7 +115,7 @@ export function ArticleView({
         {article.dek && <p className="text-[18px] leading-[1.5] text-ink-muted md:text-[20px]">{article.dek}</p>}
         <div className="mt-2 flex flex-wrap items-center justify-between gap-4 border-y border-line py-4">
           <Byline article={article} />
-          <ShareButtons url={url} title={article.title} />
+          <ShareButtons url={url} title={article.title} showPrint />
         </div>
       </header>
 
@@ -173,7 +177,7 @@ export function ArticleView({
           </aside>
         )}
 
-        <aside aria-labelledby="news-tip" className="mt-10 flex flex-col gap-3 rounded-[22px] border-[1.5px] border-lime/50 bg-green-900 p-6 text-on-dark md:flex-row md:items-center md:justify-between md:gap-8">
+        <aside aria-labelledby="news-tip" className="no-print mt-10 flex flex-col gap-3 rounded-[22px] border-[1.5px] border-lime/50 bg-green-900 p-6 text-on-dark md:flex-row md:items-center md:justify-between md:gap-8">
           <div className="flex flex-col gap-1.5">
             <p className="text-kicker uppercase text-lime">Write to the newsroom</p>
             <h2 id="news-tip" className="font-serif text-[22px] font-extrabold uppercase leading-tight">
@@ -186,11 +190,14 @@ export function ArticleView({
           </ButtonLink>
         </aside>
 
-        {comments && <div className="mt-14">{comments}</div>}
+        {comments && <div className="no-print mt-14">{comments}</div>}
+        <p className="print-only mt-8 border-t border-line pt-3 text-[9pt] text-ink-muted">
+          Printed from {url}
+        </p>
       </div>
 
       {related.length > 0 && (
-        <section aria-labelledby="related" className="container-page mt-16 border-t border-line pt-12">
+        <section aria-labelledby="related" className="no-print container-page mt-16 border-t border-line pt-12">
           <SectionHeader id="related" title={`More from ${article.sectionName}`} href={sectionPath(article.sectionSlug)} />
           <ul className="mt-7 grid gap-12 md:grid-cols-2 lg:grid-cols-3">
             {related.map((s) => (

@@ -176,3 +176,78 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 18mm 16mm;
+  }
+  header,
+  footer,
+  nav,
+  .no-print,
+  [data-print-hide],
+  form,
+  button,
+  iframe,
+  [role="status"] {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  html,
+  body,
+  main,
+  article {
+    background: white !important;
+    color: black !important;
+    min-height: auto !important;
+  }
+  body {
+    font-size: 11pt;
+    line-height: 1.5;
+  }
+  article {
+    padding-bottom: 0 !important;
+  }
+  .container-page {
+    max-width: none !important;
+    padding-inline: 0 !important;
+  }
+  figure,
+  blockquote,
+  table,
+  aside {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  img {
+    max-width: 100% !important;
+    border-radius: 0 !important;
+  }
+  .prose-article {
+    font-size: 11pt !important;
+    line-height: 1.55 !important;
+    color: black !important;
+  }
+  .prose-article a {
+    color: black !important;
+    text-decoration: underline;
+  }
+  .prose-article blockquote {
+    border-left-color: black !important;
+  }
+  [data-reader-theme="dark"] {
+    --color-paper: white;
+    --color-surface: white;
+    --color-ink: black;
+    --color-ink-muted: #444;
+    --color-line: #ccc;
+    background: white !important;
+    color: black !important;
+  }
+}

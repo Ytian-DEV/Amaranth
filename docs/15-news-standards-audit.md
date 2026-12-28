@@ -103,7 +103,7 @@ Priority levels:
 
 | Status | ID | Missing feature | Current state / evidence | Public-news standard target | Priority |
 |---|---|---|---|---|---|
-| [ ] | GAP-07 | **Print stylesheet (`@media print`) & print button** | No `@media print` rules in `src/styles/app.css`. Printing includes navigation bars, share buttons, comment forms, and footer. | Add print CSS hiding site chrome and interactive widgets while keeping masthead, headline, byline, body, figures, and canonical URL; add an optional Print action on articles. | P1 |
+| [x] | GAP-07 | **Print stylesheet (`@media print`) & print button** | Added `@media print` rules in `src/styles/app.css`, print-only masthead/source URL in `ArticleView.tsx`, and Print button in `ShareButtons.tsx`. | Add print CSS hiding site chrome and interactive widgets while keeping masthead, headline, byline, body, figures, and canonical URL; add an optional Print action on articles. | P1 |
 | [ ] | GAP-08 | **Body image captions, photo credits & editorial blocks** | `src/features/cms/articles/editor/RichText.tsx` inserts bare `<img>` tags with `alt` only; no inline `<figure>`/`<figcaption>`, photographer credits, pull-quote attributions, tables, or callout/factbox blocks. | Extend TipTap with a captioned figure node (caption + photo credit), pull-quote attribution, tables, and editorial callout/factbox blocks, styled cleanly in `.prose-article`. | P1 |
 | [ ] | GAP-09 | **Corrections / editor's note system** | `/contact` accepts "Editorial / corrections", but articles have no correction notice or editor's note field or banner. | Add a structured correction / editor's note field (text + timestamp) in the schema and editor, rendering a prominent dated banner on published articles when populated. | P1 |
 | [ ] | GAP-10 | **Breaking news banner** | A "Latest" ticker exists (`src/features/cms/settings/HomeTab.tsx`), but there is no urgent site-wide alert bar. | Add a dismissible, toggleable breaking-news banner in site settings for campus emergencies or major developing stories (with optional article link and expiry time). | P2 |
@@ -151,7 +151,7 @@ Priority levels:
 - [x] **GAP-03:** Complete crawler meta tags in `middleware.ts`, mirror tags in `usePageMeta.ts`, and use an absolute default `og:image` in `index.html`.
 - [x] **GAP-04:** Build `/author/:slug` profile pages and link article bylines and bio cards to them.
 - [x] **GAP-05:** Upgrade `/rss.xml` with media enclosures, `<content:encoded>`, dynamic section `<atom:link>`, and visible RSS links.
-- [ ] **GAP-07:** Add `@media print` styles in `src/styles/app.css` and an article print button.
+- [x] **GAP-07:** Add `@media print` styles in `src/styles/app.css` and an article print button.
 - [ ] **GAP-08:** Extend TipTap (`RichText.tsx`) with inline captioned figures/photo credits, pull-quote attributions, tables, and editorial callouts.
 - [ ] **GAP-09:** Add structured Corrections / Editor's Note field and article banner.
 - [ ] **GAP-24:** Update `/privacy` for Salingkusog athlete data and DPO contact, and add retention/orphan-file cleanup jobs.
