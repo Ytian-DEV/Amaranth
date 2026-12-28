@@ -5,7 +5,9 @@ import { ButtonLink } from '@/components/ui/Button';
 import { LogoMark } from '@/components/ui/Logo';
 import { cn } from '@/lib/cn';
 import { formatLongDate } from '@/lib/format';
+import { useI18n } from '@/lib/useI18n';
 import { publicationLinks, sectionPath, useNavSections, type NavSection } from '../nav';
+import { LanguageSwitcher } from './LanguageSwitcher';
 import { alsoLinks, menuMeta, useMenuLatest, type MenuLatest } from './moreMenu';
 
 function UtilityBar() {
@@ -15,25 +17,29 @@ function UtilityBar() {
         <p>
           {formatLongDate()} <span aria-hidden>·</span> Baybay City, Leyte
         </p>
-        <nav aria-label="About Amaranth">
-          <ul className="flex gap-6">
-            {publicationLinks
-              .filter((l) => l.to !== '/submit#guidelines')
-              .map((l) => (
-                <li key={l.to}>
-                  <Link to={l.to} className="text-on-dark hover:text-lime hover:underline">
-                    {l.short}
-                  </Link>
-                </li>
-              ))}
-          </ul>
-        </nav>
+        <div className="flex items-center gap-6">
+          <nav aria-label="About Amaranth">
+            <ul className="flex gap-6">
+              {publicationLinks
+                .filter((l) => l.to !== '/submit#guidelines')
+                .map((l) => (
+                  <li key={l.to}>
+                    <Link to={l.to} className="text-on-dark hover:text-lime hover:underline">
+                      {l.short}
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+          </nav>
+          <LanguageSwitcher className="border-l border-on-dark/20 pl-5" />
+        </div>
       </div>
     </div>
   );
 }
 
 function Masthead() {
+  const { t } = useI18n();
   return (
     <div className="hidden border-b border-line bg-surface md:block">
       <div className="container-page grid h-[113px] grid-cols-[1fr_auto_1fr] items-center gap-6">
@@ -56,10 +62,10 @@ function Masthead() {
         <div className="flex items-center justify-end gap-5">
           <Link to="/admin/login" className="hidden items-center gap-1.5 text-button text-ink hover-lime lg:inline-flex">
             <UserRound className="size-[18px]" aria-hidden />
-            Log in
+            {t('logIn')}
           </Link>
           <ButtonLink to="/submit" variant="accent">
-            Submit a Story
+            {t('submitStory')}
           </ButtonLink>
         </div>
       </div>
@@ -196,6 +202,7 @@ function MoreMenu({ sections }: { sections: NavSection[] }) {
 }
 
 function PrimaryNav() {
+  const { t } = useI18n();
   const { primary, more } = useNavSections();
   const sectionActive = useSectionActive();
   return (
@@ -215,7 +222,7 @@ function PrimaryNav() {
         </ul>
         <Link to="/search" className="inline-flex items-center gap-2 text-button text-on-dark hover:text-lime">
           <Search className="size-5" aria-hidden />
-          <span className="sr-only lg:not-sr-only">Search</span>
+          <span className="sr-only lg:not-sr-only">{t('search')}</span>
         </Link>
       </div>
     </nav>
@@ -223,6 +230,7 @@ function PrimaryNav() {
 }
 
 function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
   const { all } = useNavSections();
 
@@ -249,7 +257,7 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
           </button>
         </div>
         <nav aria-label="Sections" className="flex-1 overflow-y-auto px-4 py-4">
-          <p className="mb-2 text-kicker uppercase text-lime">Sections</p>
+          <p className="mb-2 text-kicker uppercase text-lime">{t('sections')}</p>
           <ul className="flex flex-col">
             {all.map((s) => (
               <li key={s.slug}>
@@ -263,7 +271,7 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
               </li>
             ))}
           </ul>
-          <p className="mb-2 mt-6 text-kicker uppercase text-lime">The Publication</p>
+          <p className="mb-2 mt-6 text-kicker uppercase text-lime">{t('thePublication')}</p>
           <ul className="flex flex-col">
             {publicationLinks.map((l) => (
               <li key={l.to}>
@@ -275,11 +283,14 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
           </ul>
         </nav>
         <div className="flex flex-col gap-3 border-t border-green-700 p-4">
+          <div className="flex justify-center pb-1">
+            <LanguageSwitcher />
+          </div>
           <ButtonLink to="/submit" variant="accent" onClick={onClose}>
-            Submit a Story
+            {t('submitStory')}
           </ButtonLink>
           <Link to="/admin/login" onClick={onClose} className="text-center text-button text-green-soft">
-            Staff log in
+            {t('staffLogIn')}
           </Link>
         </div>
       </div>

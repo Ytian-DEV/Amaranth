@@ -133,7 +133,7 @@ Priority levels:
 | [x] | GAP-24 | **Data Privacy Act (RA 10173) completeness** | Updated `PrivacyPage.tsx` with Salingkusog athlete/photo disclosure, newsletter section, and DPO contact (`#dpo`); added `app.cleanup_retention()` and nightly `pg_cron` job in `supabase/v2/schema.sql`. | Update `/privacy` to cover athlete data, photo consent, and DPO contact; add scheduled retention cleanup jobs for comments, submissions, event reports, contact messages, and orphaned `intake` files. | P1 |
 | [x] | GAP-25 | **CI/CD pipeline & end-to-end tests** | Added `.github/workflows/ci.yml` (`web`, `database`, and `e2e` jobs), `playwright.config.ts`, `e2e/smoke.spec.ts`, and `npm run test:e2e`. | Add GitHub Actions running `npm run check` and `npm run db:test` on PRs, plus Playwright E2E tests covering reading, search, intake, login, publishing, and Salingkusog flows. | P2 |
 | [x] | GAP-26 | **Generated database types** | Added `scripts/check-db-types.mjs`, `npm run db:types`, `npm run db:types:check` (enforced in CI), verifying all `public.*` tables, views, and enums in `supabase/v2/*.sql` match `src/lib/database.types.ts`. | Generate types directly from the PostgreSQL schema via Supabase CLI and verify sync in CI. | P3 |
-| [ ] | GAP-27 | **Multilingual support (Filipino / Waray)** | Interface is English-only. | Consider localized UI strings and/or bilingual article metadata if Filipino and Waray readership is targeted. | P4 |
+| [x] | GAP-27 | **Multilingual support (Filipino / Waray)** | Added `I18nProvider`, `useI18n()`, `src/lib/i18nData.ts` (`en` / `fil` / `war`), and an accessible `EN | FIL | WAR` switcher in the header utility bar and mobile drawer, persisted in `localStorage` with `<html lang>` sync. | Consider localized UI strings and/or bilingual article metadata if Filipino and Waray readership is targeted. | P4 |
 
 ## E. Salingkusog edge cases
 
@@ -180,4 +180,5 @@ Priority levels:
 - [x] **GAP-25 (E2E):** Add Playwright end-to-end tests for critical public and CMS flows.
 - [x] **GAP-26:** Generate `src/lib/database.types.ts` via Supabase CLI.
 - [ ] **GAP-28:** Make `/salingkusog/match/:id` contest-aware and show contest results on faction profiles.
-- [ ] **GAP-27 & GAP-29:** Evaluate Filipino/Waray localization, score-edit audit history, and offline scorekeeping based on publication needs.
+- [x] **GAP-27:** Add English / Filipino / Waray UI localization switcher (`I18nProvider` + `EN | FIL | WAR`).
+- [ ] **GAP-29:** Evaluate score-edit audit history and offline scorekeeping based on publication needs.

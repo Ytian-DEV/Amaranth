@@ -11,6 +11,7 @@ import { statusInfo } from '@/components/ui/status';
 import { CategoryPill, Kicker } from '@/components/ui/Tag';
 import { formatDate, formatDateTime, formatReadingTime, joinMeta } from '@/lib/format';
 import { sanitizeArticleHtml } from '@/lib/sanitize';
+import { useI18n } from '@/lib/useI18n';
 import { sectionPath } from '../nav';
 import type { ArticleDetail } from './articleData';
 import { ReaderToolbar, ReadingProgressBar } from './ReaderControls';
@@ -18,6 +19,7 @@ import { useReaderPrefs } from './readerPrefs';
 import { ShareButtons } from './ShareButtons';
 
 function Byline({ article }: { article: ArticleDetail }) {
+  const { t } = useI18n();
   const names = article.authors.length
     ? article.authors.map((a, i) => (i > 0 ? (i === article.authors.length - 1 ? ' and ' : ', ') : '') + a.name).join('')
     : article.byline;
@@ -63,7 +65,7 @@ function Byline({ article }: { article: ArticleDetail }) {
           {article.publishedAt ? (
             <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
           ) : (
-            'Not published'
+            t('notPublished')
           )}
           {' · '}
           {formatReadingTime(article.readingMinutes)}
@@ -84,6 +86,7 @@ export function ArticleView({
   related: StoryItem[];
   comments?: ReactNode;
 }) {
+  const { t } = useI18n();
   const html = useMemo(() => sanitizeArticleHtml(article.bodyHtml), [article.bodyHtml]);
   const authorsWithBio = article.authors.filter((a) => a.bio);
   const [prefs, setPrefs] = useReaderPrefs();
@@ -182,10 +185,10 @@ export function ArticleView({
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
           <p className="text-meta text-ink-muted">
             {joinMeta(
-              article.publishedAt && `Published ${formatDate(article.publishedAt)}`,
+              article.publishedAt && `${t('published')} ${formatDate(article.publishedAt)}`,
               article.publishedAt &&
                 new Date(article.updatedAt).getTime() - new Date(article.publishedAt).getTime() > 86_400_000 &&
-                `Updated ${formatDate(article.updatedAt)}`,
+                `${t('updated')} ${formatDate(article.updatedAt)}`,
             )}
           </p>
           <ShareButtons url={url} title={article.title} />
@@ -214,12 +217,12 @@ export function ArticleView({
           <div className="flex flex-col gap-1.5">
             <p className="text-kicker uppercase text-lime">Write to the newsroom</p>
             <h2 id="news-tip" className="font-serif text-[22px] font-extrabold uppercase leading-tight">
-              Got a news tip?
+              {t('gotNewsTip')}
             </h2>
-            <p className="text-body-m text-on-dark-muted">Tell us what’s happening on campus. You can stay anonymous.</p>
+            <p className="text-body-m text-on-dark-muted">{t('newsTipBody')}</p>
           </div>
           <ButtonLink to="/contact" variant="accent" className="self-start md:self-auto">
-            Send a tip
+            {t('sendTip')}
           </ButtonLink>
         </aside>
 
@@ -231,7 +234,7 @@ export function ArticleView({
 
       {related.length > 0 && (
         <section aria-labelledby="related" className="no-print container-page mt-16 border-t border-line pt-12">
-          <SectionHeader id="related" title={`More from ${article.sectionName}`} href={sectionPath(article.sectionSlug)} />
+          <SectionHeader id="related" title={`${t('moreFrom')} ${article.sectionName}`} href={sectionPath(article.sectionSlug)} />
           <ul className="mt-7 grid gap-12 md:grid-cols-2 lg:grid-cols-3">
             {related.map((s) => (
               <li key={s.id}>
