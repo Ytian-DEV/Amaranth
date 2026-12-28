@@ -129,6 +129,28 @@ export function ArticleView({
       )}
 
       <div className="container-page mt-8 max-w-[800px] md:mt-12">
+        {article.correctionNote && (
+          <aside
+            role="note"
+            aria-label="Correction or editor’s note"
+            className="mb-8 rounded-[12px] border border-status-review/30 border-l-4 border-l-status-review bg-status-review-soft p-5 text-ink"
+          >
+            <p className="text-kicker uppercase text-status-review">
+              Correction / Editor’s Note
+              {article.correctionUpdatedAt && (
+                <span className="font-semibold"> · <time dateTime={article.correctionUpdatedAt}>{formatDate(article.correctionUpdatedAt)}</time></span>
+              )}
+            </p>
+            <p className="mt-2 whitespace-pre-line text-body-m text-ink">{article.correctionNote}</p>
+            <p className="mt-2 text-meta font-normal text-ink-muted">
+              Read our{' '}
+              <Link to="/editorial-policy#corrections" className="font-semibold text-status-review underline underline-offset-2">
+                corrections policy
+              </Link>
+              .
+            </p>
+          </aside>
+        )}
         <div className="prose-article" data-track-body dangerouslySetInnerHTML={{ __html: html }} />
 
         {article.tags.length > 0 && (

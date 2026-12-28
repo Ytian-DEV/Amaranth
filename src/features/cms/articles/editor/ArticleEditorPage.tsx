@@ -126,12 +126,26 @@ function Editor({ initialRow, initialDraft }: { initialRow: ArticleRow | null; i
         if (current.cover && current.cover.alt_text !== initialDraft.cover?.alt_text) {
           unwrap(await getSupabase().from('media_assets').update({ alt_text: current.cover.alt_text }).eq('id', current.cover.id));
         }
-        const saved = await saveArticle(withExcerpt, { canFeature: isEditor(role) });
+        const saved = await saveArticle(withExcerpt, { canFeature: isEditor(role), prevCorrectionNote: row?.correction_note ?? null });
         if (mode === 'manual' && current.id) await saveRevision(saved.id, current, userId, 'manual');
         lastSaved.current = snapshot(current);
         setRow(saved);
-        setDraft((d) => ({ ...d, id: saved.id, slug: saved.slug, excerpt: d.excerpt || withExcerpt.excerpt }));
-        lastSaved.current = snapshot({ ...current, id: saved.id, slug: saved.slug, excerpt: current.excerpt || withExcerpt.excerpt });
+        setDraft((d) => ({
+          ...d,
+          id: saved.id,
+          slug: saved.slug,
+          excerpt: d.excerpt || withExcerpt.excerpt,
+          correctionUpdatedAt: saved.correction_updated_at ?? d.correctionUpdatedAt,
+          hasCorrectionColumns: 'correction_note' in saved && saved.correction_note !== undefined ? true : d.hasCorrectionColumns,
+        }));
+        lastSaved.current = snapshot({
+          ...current,
+          id: saved.id,
+          slug: saved.slug,
+          excerpt: current.excerpt || withExcerpt.excerpt,
+          correctionUpdatedAt: saved.correction_updated_at ?? current.correctionUpdatedAt,
+          hasCorrectionColumns: 'correction_note' in saved && saved.correction_note !== undefined ? true : current.hasCorrectionColumns,
+        });
         setSave({ kind: 'saved', at: new Date() });
         void queryClient.invalidateQueries({ queryKey: ['cms-articles'] });
         void queryClient.invalidateQueries({ queryKey: ['recent-articles'] });
@@ -139,7 +153,12 @@ function Editor({ initialRow, initialDraft }: { initialRow: ArticleRow | null; i
         if (!current.id) navigate(`/admin/articles/${saved.id}`, { replace: true });
         return saved;
       } catch (err) {
-        setSave({ kind: 'error', message: errorText(err) ?? 'Saving failed.' });
+        const text = errorText(err) ?? 'Saving failed.';
+        const message =
+          text.includes('correction_note') || text.includes('correction_updated_at') || text.includes('42703')
+            ? 'Correction notes require running the additive ALTER TABLE statements for articles.correction_note and articles.correction_updated_at in Supabase SQL Editor first.'
+            : text;
+        setSave({ kind: 'error', message });
         return null;
       } finally {
         saving.current = false;
@@ -359,6 +378,28 @@ function Editor({ initialRow, initialDraft }: { initialRow: ArticleRow | null; i
               onChange={patch}
             />
           </Panel>
+          {isEditor(role) && (
+            <Panel title="Correction / Editor’s note">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="article-correction" hint="optional">
+                  Public notice
+                </Label>
+                <Textarea
+                  id="article-correction"
+                  rows={3}
+                  className="min-h-20"
+                  value={draft.correctionNote}
+                  disabled={!editable}
+                  placeholder="Describe what was corrected or clarified after publication…"
+                  onChange={(e) => patch({ correctionNote: e.target.value })}
+                />
+                <p className="text-meta font-normal text-ink-muted">
+                  Shown as a dated banner above the story when filled in.
+                  {draft.correctionUpdatedAt && ` Last updated ${formatRelative(draft.correctionUpdatedAt)}.`}
+                </p>
+              </div>
+            </Panel>
+          )}
           {row && (
             <Panel title="Notes & activity">
               <ActivityPanel items={activity.data} loading={activity.isPending} onAddNote={(note) => addNote.mutateAsync(note)} />

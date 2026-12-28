@@ -188,6 +188,8 @@ export type ArticleRow = {
   seo_title: string | null;
   seo_description: string | null;
   og_image_asset_id: string | null;
+  correction_note?: string | null;
+  correction_updated_at?: string | null;
   submitted_at: string | null;
   scheduled_for: string | null;
   published_at: string | null;

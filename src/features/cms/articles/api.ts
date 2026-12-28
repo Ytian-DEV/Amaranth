@@ -132,6 +132,9 @@ export type EditorDraft = {
   isFeatured: boolean;
   seoTitle: string;
   seoDescription: string;
+  correctionNote: string;
+  correctionUpdatedAt: string | null;
+  hasCorrectionColumns?: boolean;
   authors: DraftAuthor[];
   tags: DraftTag[];
 };
@@ -157,6 +160,9 @@ export const emptyDraft = (): EditorDraft => ({
   isFeatured: false,
   seoTitle: '',
   seoDescription: '',
+  correctionNote: '',
+  correctionUpdatedAt: null,
+  hasCorrectionColumns: false,
   authors: [],
   tags: [],
 });
@@ -193,6 +199,9 @@ export async function loadArticle(id: string): Promise<LoadedArticle | null> {
       isFeatured: row.is_featured,
       seoTitle: row.seo_title ?? '',
       seoDescription: row.seo_description ?? '',
+      correctionNote: row.correction_note ?? '',
+      correctionUpdatedAt: row.correction_updated_at ?? null,
+      hasCorrectionColumns: 'correction_note' in row && row.correction_note !== undefined,
       authors: (authors as unknown as { credit_label: string; contributors: { id: string; name: string } | null }[])
         .filter((a) => a.contributors)
         .map((a) => ({ contributorId: a.contributors!.id, name: a.contributors!.name, credit: a.credit_label })),
@@ -211,8 +220,9 @@ export function useLoadArticle(id: string | undefined) {
   });
 }
 
-function articleFields(d: EditorDraft) {
-  return {
+function articleFields(d: EditorDraft, prevCorrectionNote?: string | null) {
+  const note = d.correctionNote.trim();
+  const base: Record<string, unknown> = {
     title: d.title.trim() || 'Untitled',
     slug: d.slug.trim() ? slugify(d.slug) : '',
     kicker: d.kicker.trim() || null,
@@ -229,16 +239,27 @@ function articleFields(d: EditorDraft) {
     seo_title: d.seoTitle.trim() || null,
     seo_description: d.seoDescription.trim() || null,
   };
+  if (note || d.hasCorrectionColumns) {
+    base.correction_note = note || null;
+    if (!note) {
+      base.correction_updated_at = null;
+    } else if (note !== (prevCorrectionNote ?? '').trim() || !d.correctionUpdatedAt) {
+      base.correction_updated_at = new Date().toISOString();
+    } else {
+      base.correction_updated_at = d.correctionUpdatedAt;
+    }
+  }
+  return base;
 }
 
 /** Creates or updates the article and syncs its authors and tags. Returns the saved row. */
-export async function saveArticle(d: EditorDraft, opts: { canFeature: boolean }): Promise<ArticleRow> {
+export async function saveArticle(d: EditorDraft, opts: { canFeature: boolean; prevCorrectionNote?: string | null }): Promise<ArticleRow> {
   const supabase = getSupabase();
-  const fields = { ...articleFields(d), ...(opts.canFeature ? { is_featured: d.isFeatured } : {}) };
+  const fields = { ...articleFields(d, opts.prevCorrectionNote), ...(opts.canFeature ? { is_featured: d.isFeatured } : {}) };
 
   const row = d.id
-    ? unwrap(await supabase.from('articles').update(fields).eq('id', d.id).select('*').single())
-    : unwrap(await supabase.from('articles').insert({ ...fields, status: 'draft' }).select('*').single());
+    ? unwrap(await supabase.from('articles').update(fields as Partial<ArticleRow>).eq('id', d.id).select('*').single())
+    : unwrap(await supabase.from('articles').insert({ ...fields, status: 'draft' } as Omit<ArticleRow, 'id' | 'created_at' | 'updated_at' | 'view_count'>).select('*').single());
 
   // authors: replace the set (the DB credits the creator on insert)
   const wantAuthors = d.authors.map((a, i) => ({ article_id: row.id, contributor_id: a.contributorId, credit_label: a.credit || 'Author', position: i + 1 }));
