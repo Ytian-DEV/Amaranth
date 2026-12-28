@@ -129,7 +129,7 @@ Priority levels:
 |---|---|---|---|---|---|
 | [x] | GAP-21 | **Enforcing Content-Security-Policy (CSP)** | Switched `vercel.json` from `Content-Security-Policy-Report-Only` to enforcing `Content-Security-Policy` with automated directive verification in `api/_lib/csp.test.ts`. | After verifying zero violations in preview/production reports, switch the header to enforcing `Content-Security-Policy`. | P2 |
 | [x] | GAP-22 | **PWA manifest & full icon set** | Added `public/manifest.webmanifest`, generated `favicon-32x32.png`, `apple-touch-icon.png` (180×180), `icon-192.png`, and `icon-512.png` from `amaranth-logo.svg`, and linked them in `index.html`. | Add `manifest.webmanifest`, `apple-touch-icon` (`180x180`), and PNG favicon fallbacks (`192x192`, `512x512`, `32x32`) for iOS, Android, and search results. | P2 |
-| [ ] | GAP-23 | **Wordmark font size optimization** | `src/assets/fonts/TrajanPro-Regular.ttf` is ~520 kB uncompressed and preloaded on every page. | Subset to Latin characters and convert to `.woff2` (~25–50 kB) to reduce LCP and mobile bandwidth, updating `vite.config.ts` preload pattern and `@font-face`. | P2 |
+| [x] | GAP-23 | **Wordmark font size optimization** | Subsetted `TrajanPro-Regular.ttf` (519.6 kB) to Latin and converted to `src/assets/fonts/TrajanPro-Regular.woff2` (32.8 kB, 93.7% reduction); updated `tokens.css` and `vite.config.ts` preload. | Subset to Latin characters and convert to `.woff2` (~25–50 kB) to reduce LCP and mobile bandwidth, updating `vite.config.ts` preload pattern and `@font-face`. | P2 |
 | [ ] | GAP-24 | **Data Privacy Act (RA 10173) completeness** | `src/features/public/about/PrivacyPage.tsx` does not disclose Salingkusog athlete data/photos or name a privacy contact/DPO; no automated retention cleanup for old forms/comments or orphaned `intake` uploads. | Update `/privacy` to cover athlete data, photo consent, and DPO contact; add scheduled retention cleanup jobs for comments, submissions, event reports, contact messages, and orphaned `intake` files. | P1 |
 | [ ] | GAP-25 | **CI/CD pipeline & end-to-end tests** | `.github/` contains prompts only (no workflows); no Playwright E2E browser tests exist. | Add GitHub Actions running `npm run check` and `npm run db:test` on PRs, plus Playwright E2E tests covering reading, search, intake, login, publishing, and Salingkusog flows. | P2 |
 | [ ] | GAP-26 | **Generated database types** | `src/lib/database.types.ts` is hand-maintained and can drift from `supabase/v2/*.sql`. | Generate types directly from the PostgreSQL schema via Supabase CLI and verify sync in CI. | P3 |
@@ -166,7 +166,7 @@ Priority levels:
 - [x] **GAP-14:** Replace `ComingSoon` fallbacks in `SalingkusogPage.tsx` with `NotFoundPage`.
 - [x] **GAP-21:** Enforce `Content-Security-Policy` in `vercel.json` after clean report-only checks.
 - [x] **GAP-22:** Add `manifest.webmanifest`, `apple-touch-icon`, and PNG favicon fallbacks.
-- [ ] **GAP-23:** Subset `TrajanPro-Regular.ttf` to Latin `.woff2` and update `@font-face` and Vite preload pattern.
+- [x] **GAP-23:** Subset `TrajanPro-Regular.ttf` to Latin `.woff2` and update `@font-face` and Vite preload pattern.
 - [x] **GAP-20:** Add in-app TOTP MFA enrollment/challenge flow for `super_admin` and `editor_in_chief`.
 - [ ] **GAP-25 (CI):** Add GitHub Actions workflow running `npm run check` and `npm run db:test` on pull requests.
 
