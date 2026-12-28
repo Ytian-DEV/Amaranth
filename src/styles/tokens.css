@@ -1,6 +1,6 @@
 /*
  * AMARANTH design tokens — Figma file jpKBeBp37twnW7eXj0Nk2S, variable mode "Brand 2026"
- * (branding from the Facebook page: deep forest green, logo lime, Montserrat + Cinzel wordmark).
+ * (branding from the Facebook page: deep forest green, logo lime, Montserrat + Trajan Pro wordmark).
  *
  * `@theme static` makes Tailwind emit every token as a CSS custom property on
  * :root AND generate utilities from it (bg-paper, text-ink, font-serif,
@@ -13,6 +13,14 @@
  *   use ink on gold and silver and white on --color-bronze-deep #8a5526.
  * Run `npm run check:contrast` after changing colours.
  */
+@font-face {
+  font-family: 'Trajan Pro';
+  src: url('../assets/fonts/TrajanPro-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme static {
   --color-*: initial;
 
@@ -63,11 +71,11 @@
   --color-status-scheduled-soft: #e5eefb;
   --color-status-archived-soft: #ecebe6;
 
-  /* Montserrat for headlines and text (the posts' heavy geometric sans); Cinzel only for the
-     AMARANTH wordmark (the cover's Trajan-style serif). `font-serif` is the headline face. */
+  /* Montserrat for headlines and text (the posts' heavy geometric sans); Trajan Pro only for the
+     AMARANTH wordmark (the cover's serif). `font-serif` is the headline face. */
   --font-serif: 'Montserrat Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-sans: 'Montserrat Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-wordmark: 'Cinzel', Georgia, 'Times New Roman', serif;
+  --font-wordmark: 'Trajan Pro', Georgia, 'Times New Roman', serif;
 
   --radius-sm: 6px;
   --radius-md: 12px;

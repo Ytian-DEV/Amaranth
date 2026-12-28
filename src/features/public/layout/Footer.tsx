@@ -26,7 +26,7 @@ export function SiteFooter() {
           <div className="flex flex-col gap-4">
             <Link to="/" className="flex items-center gap-3" aria-label="Amaranth — front page">
               <LogoMark className="hidden h-10 md:block" />
-              <span className="font-wordmark text-[26px] font-bold leading-none tracking-[0.08em] text-lime md:text-[32px]">AMARANTH</span>
+              <span className="font-wordmark text-[26px] font-normal leading-none tracking-[0.08em] text-lime md:text-[32px]">AMARANTH</span>
             </Link>
             <p className="hidden max-w-[340px] text-body-m text-on-dark-muted md:block">
               The Official Student Media Organization of Visayas State University. 

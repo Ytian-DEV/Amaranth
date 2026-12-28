@@ -21,7 +21,7 @@ export function Lockup({
       <span className="flex flex-col">
         <span
           className={cn(
-            'font-wordmark font-bold leading-none tracking-[0.08em]',
+            'font-wordmark font-normal leading-none tracking-[0.08em]',
             tone === 'light' ? 'text-lime' : 'text-green-900',
           )}
         >
