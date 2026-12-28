@@ -320,6 +320,8 @@ create table if not exists public.articles (
   seo_title text,
   seo_description text,
   og_image_asset_id uuid references public.media_assets (id) on delete restrict,
+  correction_note text,
+  correction_updated_at timestamptz,
   submitted_at timestamptz,
   scheduled_for timestamptz,
   -- public timestamp; for scheduled articles it equals scheduled_for, so the
@@ -339,6 +341,8 @@ create table if not exists public.articles (
   constraint articles_scheduled_needs_time check (status <> 'scheduled' or scheduled_for is not null),
   constraint articles_published_needs_time check (status not in ('published', 'scheduled') or published_at is not null)
 );
+alter table public.articles add column if not exists correction_note text;
+alter table public.articles add column if not exists correction_updated_at timestamptz;
 
 -- public listings: only live rows, newest first
 create index if not exists articles_live_idx

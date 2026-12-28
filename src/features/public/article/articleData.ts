@@ -45,6 +45,8 @@ export type ArticleDetail = {
   allowComments: boolean;
   seoTitle: string | null;
   seoDescription: string | null;
+  correctionNote?: string | null;
+  correctionUpdatedAt?: string | null;
   authors: ArticleAuthor[];
   tags: { slug: string; name: string }[];
 };
@@ -65,7 +67,7 @@ export async function fetchArticle(slug: string): Promise<ArticleDetail | null> 
   const [body, authors, tags] = await Promise.all([
     supabase
       .from('articles')
-      .select('body_html, cover_caption, allow_comments, seo_title, seo_description')
+      .select('*')
       .eq('id', card.id)
       .single()
       .then(unwrap),
@@ -100,6 +102,8 @@ export async function fetchArticle(slug: string): Promise<ArticleDetail | null> 
     allowComments: body.allow_comments,
     seoTitle: body.seo_title,
     seoDescription: body.seo_description,
+    correctionNote: body.correction_note ?? null,
+    correctionUpdatedAt: body.correction_updated_at ?? null,
     authors: (authors as unknown as {
       credit_label: string;
       contributors: { id: string; name: string; slug: string; position: string | null; bio: string | null; media_assets: AvatarRow } | null;
