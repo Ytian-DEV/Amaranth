@@ -38,11 +38,23 @@ function Byline({ article }: { article: ArticleDetail }) {
         </div>
       )}
       <div className="text-meta text-ink-muted">
-        {names && (
+        {(article.authors.length > 0 || article.byline) && (
           // the post byline: "via" box + inverted name chip
           <p className="mb-1 inline-flex items-stretch text-[13px] leading-none">
             <span className="border-[1.5px] border-ink px-1.5 py-1 text-ink">via</span>
-            <span className="bg-ink px-2 py-1 font-bold text-on-dark">{names} | Amaranth</span>
+            <span className="bg-ink px-2 py-1 font-bold text-on-dark">
+              {article.authors.length > 0
+                ? article.authors.map((a, i) => (
+                    <span key={a.id}>
+                      {i > 0 && (i === article.authors.length - 1 ? ' and ' : ', ')}
+                      <Link to={`/author/${encodeURIComponent(a.slug)}`} className="underline-offset-2 hover:underline">
+                        {a.name}
+                      </Link>
+                    </span>
+                  ))
+                : names}{' '}
+              | Amaranth
+            </span>
           </p>
         )}
         <p>
@@ -120,7 +132,7 @@ export function ArticleView({
             {article.tags.map((t) => (
               <li key={t.slug}>
                 <Link
-                  to={`/search?tag=${encodeURIComponent(t.slug)}`}
+                  to={`/tag/${encodeURIComponent(t.slug)}`}
                   className="inline-flex h-8 items-center rounded-full bg-green-soft px-3 text-[13px] font-semibold text-green-700 hover:bg-green-700 hover:text-lime"
                 >
                   #{t.name}
@@ -148,7 +160,11 @@ export function ArticleView({
               <div key={a.id} className="flex gap-4 rounded-[20px] border border-line bg-surface p-5 md:p-6">
                 <Img {...a.avatar} alt="" ratio="1/1" sizes="56px" rounded={false} className="size-14 shrink-0 rounded-full" />
                 <div className="flex flex-col gap-1">
-                  <p className="font-serif text-headline-s text-ink">{a.name}</p>
+                  <p className="font-serif text-headline-s text-ink">
+                    <Link to={`/author/${encodeURIComponent(a.slug)}`} className="hover-lime">
+                      {a.name}
+                    </Link>
+                  </p>
                   {a.position && <Kicker>{a.position}</Kicker>}
                   <p className="text-body-m text-ink-muted">{a.bio}</p>
                 </div>

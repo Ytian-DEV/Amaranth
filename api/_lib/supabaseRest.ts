@@ -20,6 +20,7 @@ export async function rest<T>(env: Env, path: string, init?: RequestInit): Promi
 }
 
 export type CardRow = {
+  id: string;
   slug: string;
   title: string;
   excerpt: string;
@@ -32,11 +33,13 @@ export type CardRow = {
   cover_bucket: string | null;
   cover_path: string | null;
   cover_alt: string | null;
+  cover_width: number | null;
+  cover_height: number | null;
 };
 
 /** article_cards query for live rows; the time is taken per call (warm instances live for a while). */
 export const liveCardsQuery = (extra: string, limit: number) => {
   const live = `status=in.(published,scheduled)&published_at=lte.${encodeURIComponent(new Date().toISOString())}`;
-  const columns = 'slug,title,excerpt,dek,published_at,updated_at,section_name,section_slug,byline,cover_bucket,cover_path,cover_alt';
+  const columns = 'id,slug,title,excerpt,dek,published_at,updated_at,section_name,section_slug,byline,cover_bucket,cover_path,cover_alt,cover_width,cover_height';
   return `article_cards?select=${columns}&${live}${extra ? `&${extra}` : ''}&order=published_at.desc&limit=${limit}`;
 };

@@ -1,3 +1,4 @@
+import { Rss } from 'lucide-react';
 import { LogoLoader } from '@/components/ui/LogoLoader';
 import { Link } from 'react-router-dom';
 import { StoryCard, StoryCompact } from '@/components/story/Story';
@@ -20,6 +21,7 @@ export type SectionViewProps = {
   pageCount: number;
   total: number;
   loading?: boolean;
+  rssHref?: string;
 };
 
 function LeadCard({ story }: { story: StoryItem }) {
@@ -51,6 +53,7 @@ export function SectionView({
   pageCount,
   total,
   loading,
+  rssHref,
 }: SectionViewProps) {
   const [lead, ...rest] = items;
   const showLead = page === 1 && Boolean(lead);
@@ -60,9 +63,20 @@ export function SectionView({
     <div className="pb-16">
       <header className="border-b border-line bg-surface">
         <div className="container-page flex flex-col gap-3 py-8 md:py-12">
-          <div className="flex items-center gap-4">
-            <span className="h-8 w-1.5 rounded-[2px] bg-lime md:h-10" aria-hidden />
-            <h1 className="font-serif text-[34px] font-bold leading-none tracking-[-1px] text-ink md:text-display-l">{title}</h1>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-4">
+              <span className="h-8 w-1.5 rounded-[2px] bg-lime md:h-10" aria-hidden />
+              <h1 className="font-serif text-[34px] font-bold leading-none tracking-[-1px] text-ink md:text-display-l">{title}</h1>
+            </div>
+            {rssHref && (
+              <a
+                href={rssHref}
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-paper px-3 text-meta font-semibold text-ink transition-colors hover:border-lime hover-lime"
+              >
+                <Rss className="size-3.5" aria-hidden />
+                RSS
+              </a>
+            )}
           </div>
           {description && <p className="max-w-2xl text-body-m text-ink-muted md:text-body-l">{description}</p>}
           {categories.length > 1 && categoryHref && (

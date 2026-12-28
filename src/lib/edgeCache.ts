@@ -8,6 +8,7 @@ export const CACHEABLE = new Set([
   'articles',
   'article_authors',
   'article_tags',
+  'contributors',
   'tags',
   'sections',
   'categories',
