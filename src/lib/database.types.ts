@@ -360,6 +360,17 @@ export type NewsletterSubscriberRow = {
   updated_at: string;
 };
 
+export type StaffNotificationRow = {
+  id: string;
+  recipient_id: string;
+  kind: string;
+  title: string;
+  body: string | null;
+  href: string | null;
+  read_at: string | null;
+  created_at: string;
+};
+
 export type AuditLogRow = {
   id: number;
   actor_id: string | null;
@@ -765,6 +776,7 @@ export type Database = {
       department_contacts: Table<DepartmentContactRow, 'name'>;
       site_settings: Table<SiteSettingRow, 'key' | 'value'>;
       audit_log: Table<AuditLogRow, 'action' | 'entity'>;
+      staff_notifications: Table<StaffNotificationRow, 'recipient_id' | 'kind' | 'title'>;
       newsletter_subscribers: Table<NewsletterSubscriberRow, 'email'>;
       sk_editions: Table<SkEditionRow, 'year' | 'title' | 'starts_on' | 'ends_on'>;
       sk_factions: Table<SkFactionRow, 'edition_id' | 'name' | 'slug', [FK<'sk_factions', 'logo_asset_id', 'media_assets'>]>;
