@@ -108,7 +108,7 @@ Priority levels:
 | [x] | GAP-09 | **Corrections / editor's note system** | Added optional `correction_note` and `correction_updated_at` columns in `supabase/v2/schema.sql`, editor panel in `ArticleEditorPage.tsx`, and dated banner in `ArticleView.tsx`. | Add a structured correction / editor's note field (text + timestamp) in the schema and editor, rendering a prominent dated banner on published articles when populated. | P1 |
 | [x] | GAP-10 | **Breaking news banner** | Added `BreakingBanner` (`PublicLayout.tsx`), pure validation helper in `settings.ts`, and `BreakingBannerCard` in `HomeTab.tsx` backed by `site_settings` key `breaking_banner` with dismissibility and expiry. | Add a dismissible, toggleable breaking-news banner in site settings for campus emergencies or major developing stories (with optional article link and expiry time). | P2 |
 | [x] | GAP-11 | **Newsletter / story alerts subscription** | Added `newsletter_subscribers` table/RPCs in `supabase/v2/schema.sql`, Turnstile-protected signup in `/api/submit` with optional Resend double opt-in, `/api/newsletter` confirm/unsubscribe endpoint, `/newsletter` pages, and admin `SubscribersTab` CSV export. | Add a reader subscription form (with confirmation/double opt-in and unsubscribe flow) to deliver digests or major news alerts. | P3 |
-| [ ] | GAP-12 | **Reader comfort controls** | No reading progress bar, text-size toggle, or dark reading mode on articles. | Add a subtle scroll-progress indicator for long-form stories, accessible font-size adjustment, and optional light/dark reading preference. | P3 |
+| [x] | GAP-12 | **Reader comfort controls** | Added `ReadingProgressBar`, `ReaderToolbar` (`A−`/`A+` text sizes and light/dark reading mode toggle persisted in `localStorage`), and scoped `[data-reader-size]`/`[data-reader-theme]` styles in `app.css`. | Add a subtle scroll-progress indicator for long-form stories, accessible font-size adjustment, and optional light/dark reading preference. | P3 |
 | [ ] | GAP-13 | **Editorial policy, corrections policy & terms of use** | Only `/about` and `/privacy` exist under `src/features/public/about/`. | Publish transparent pages summarizing the editorial charter/standards, corrections policy, and commenting/terms-of-use guidelines, linked from the footer. | P2 |
 | [ ] | GAP-14 | **Stray `ComingSoon` fallback in Salingkusog** | Unknown `/salingkusog/*` routes or invalid match IDs render `"is coming soon"` (`src/features/public/salingkusog/SalingkusogPage.tsx`) instead of a 404. | Render `NotFoundPage` (or a domain-appropriate 404 state) for unknown hub routes and missing match IDs. | P2 |
 
@@ -174,7 +174,7 @@ Priority levels:
 
 - [x] **GAP-06:** Build dedicated `/tag/:slug` topic landing pages.
 - [x] **GAP-11:** Add newsletter / story-alert email subscriptions.
-- [ ] **GAP-12:** Add reading progress bar, text-size toggle, and optional dark reading mode.
+- [x] **GAP-12:** Add reading progress bar, text-size toggle, and optional dark reading mode.
 - [ ] **GAP-17:** Add email and/or in-app workflow notifications.
 - [ ] **GAP-18:** Add `/admin/profile` self-service staff profile page.
 - [ ] **GAP-25 (E2E):** Add Playwright end-to-end tests for critical public and CMS flows.

@@ -13,6 +13,8 @@ import { formatDate, formatDateTime, formatReadingTime, joinMeta } from '@/lib/f
 import { sanitizeArticleHtml } from '@/lib/sanitize';
 import { sectionPath } from '../nav';
 import type { ArticleDetail } from './articleData';
+import { ReaderToolbar, ReadingProgressBar } from './ReaderControls';
+import { useReaderPrefs } from './readerPrefs';
 import { ShareButtons } from './ShareButtons';
 
 function Byline({ article }: { article: ArticleDetail }) {
@@ -84,9 +86,15 @@ export function ArticleView({
 }) {
   const html = useMemo(() => sanitizeArticleHtml(article.bodyHtml), [article.bodyHtml]);
   const authorsWithBio = article.authors.filter((a) => a.bio);
+  const [prefs, setPrefs] = useReaderPrefs();
 
   return (
-    <article className="pb-16">
+    <article
+      data-reader-theme={prefs.theme}
+      data-reader-size={prefs.size}
+      className="bg-paper pb-16 text-ink transition-colors"
+    >
+      <ReadingProgressBar />
       <div className="print-only mb-4 border-b border-ink pb-2">
         <p className="font-wordmark text-[18pt] tracking-[0.08em] text-ink">AMARANTH</p>
         <p className="text-[9pt] text-ink-muted">The Official Student Media Organization of Visayas State University</p>
@@ -115,7 +123,10 @@ export function ArticleView({
         {article.dek && <p className="text-[18px] leading-[1.5] text-ink-muted md:text-[20px]">{article.dek}</p>}
         <div className="mt-2 flex flex-wrap items-center justify-between gap-4 border-y border-line py-4">
           <Byline article={article} />
-          <ShareButtons url={url} title={article.title} showPrint />
+          <div className="flex flex-wrap items-center gap-3">
+            <ReaderToolbar prefs={prefs} onChange={setPrefs} />
+            <ShareButtons url={url} title={article.title} showPrint />
+          </div>
         </div>
       </header>
 
