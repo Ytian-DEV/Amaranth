@@ -19,6 +19,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run check:contrast
+      - run: npm run db:types:check
 
   database:
     name: Database Schema & RLS Tests
