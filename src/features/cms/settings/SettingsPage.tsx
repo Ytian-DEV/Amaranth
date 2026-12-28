@@ -5,6 +5,7 @@ import { cn } from '@/lib/cn';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import { CmsPageHeader } from '../ui';
 import { ContactsTab, GeneralTab, SectionsTab } from './AdminTabs';
+import { AuditLogTab } from './AuditLogTab';
 import { HomeTab } from './HomeTab';
 import { CommentsTab, InboxTab } from './ModerationTabs';
 import { SubscribersTab } from './SubscribersTab';
@@ -22,6 +23,7 @@ export function SettingsPage() {
     isAdmin(role) && { path: 'sections', label: 'Sections', element: <SectionsTab /> },
     isAdmin(role) && { path: 'contacts', label: 'Desks', element: <ContactsTab /> },
     isAdmin(role) && { path: 'general', label: 'General', element: <GeneralTab /> },
+    isAdmin(role) && { path: 'audit', label: 'Audit log', element: <AuditLogTab /> },
   ].filter(Boolean) as { path: string; label: string; element: React.ReactNode }[];
 
   return (
