@@ -107,7 +107,7 @@ Priority levels:
 | [x] | GAP-08 | **Body image captions, photo credits & editorial blocks** | Extended TipTap (`editorialNodes.ts`, `RichText.tsx`) with captioned figures + photo credit modal, attributed pull quotes, factbox callouts, and `@tiptap/extension-table`; updated `sanitize.ts` and `.prose-article` styles. | Extend TipTap with a captioned figure node (caption + photo credit), pull-quote attribution, tables, and editorial callout/factbox blocks, styled cleanly in `.prose-article`. | P1 |
 | [x] | GAP-09 | **Corrections / editor's note system** | Added optional `correction_note` and `correction_updated_at` columns in `supabase/v2/schema.sql`, editor panel in `ArticleEditorPage.tsx`, and dated banner in `ArticleView.tsx`. | Add a structured correction / editor's note field (text + timestamp) in the schema and editor, rendering a prominent dated banner on published articles when populated. | P1 |
 | [x] | GAP-10 | **Breaking news banner** | Added `BreakingBanner` (`PublicLayout.tsx`), pure validation helper in `settings.ts`, and `BreakingBannerCard` in `HomeTab.tsx` backed by `site_settings` key `breaking_banner` with dismissibility and expiry. | Add a dismissible, toggleable breaking-news banner in site settings for campus emergencies or major developing stories (with optional article link and expiry time). | P2 |
-| [ ] | GAP-11 | **Newsletter / story alerts subscription** | No email digest or story-alert signup exists. | Add a reader subscription form (with confirmation/double opt-in and unsubscribe flow) to deliver digests or major news alerts. | P3 |
+| [x] | GAP-11 | **Newsletter / story alerts subscription** | Added `newsletter_subscribers` table/RPCs in `supabase/v2/schema.sql`, Turnstile-protected signup in `/api/submit` with optional Resend double opt-in, `/api/newsletter` confirm/unsubscribe endpoint, `/newsletter` pages, and admin `SubscribersTab` CSV export. | Add a reader subscription form (with confirmation/double opt-in and unsubscribe flow) to deliver digests or major news alerts. | P3 |
 | [ ] | GAP-12 | **Reader comfort controls** | No reading progress bar, text-size toggle, or dark reading mode on articles. | Add a subtle scroll-progress indicator for long-form stories, accessible font-size adjustment, and optional light/dark reading preference. | P3 |
 | [ ] | GAP-13 | **Editorial policy, corrections policy & terms of use** | Only `/about` and `/privacy` exist under `src/features/public/about/`. | Publish transparent pages summarizing the editorial charter/standards, corrections policy, and commenting/terms-of-use guidelines, linked from the footer. | P2 |
 | [ ] | GAP-14 | **Stray `ComingSoon` fallback in Salingkusog** | Unknown `/salingkusog/*` routes or invalid match IDs render `"is coming soon"` (`src/features/public/salingkusog/SalingkusogPage.tsx`) instead of a 404. | Render `NotFoundPage` (or a domain-appropriate 404 state) for unknown hub routes and missing match IDs. | P2 |
@@ -173,7 +173,7 @@ Priority levels:
 ## Phase 3 — Editorial growth, reader experience & engineering polish
 
 - [x] **GAP-06:** Build dedicated `/tag/:slug` topic landing pages.
-- [ ] **GAP-11:** Add newsletter / story-alert email subscriptions.
+- [x] **GAP-11:** Add newsletter / story-alert email subscriptions.
 - [ ] **GAP-12:** Add reading progress bar, text-size toggle, and optional dark reading mode.
 - [ ] **GAP-17:** Add email and/or in-app workflow notifications.
 - [ ] **GAP-18:** Add `/admin/profile` self-service staff profile page.

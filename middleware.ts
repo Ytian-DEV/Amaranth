@@ -31,6 +31,7 @@ const STATIC_META: Record<string, { title: string; description: string; crumb: s
   '/privacy': { title: 'Privacy', description: 'What this website records, why, and how long we keep it under the Data Privacy Act of 2012 (RA 10173).', crumb: 'Privacy' },
   '/archives': { title: 'Archives', description: 'Browse every print issue of Amaranth and online stories month by month.', crumb: 'Archives' },
   '/contact': { title: 'Contact Us', description: 'Story tips, corrections, partnerships or questions — contact the Amaranth newsroom.', crumb: 'Contact' },
+  '/newsletter': { title: 'Newsletter & News Alerts', description: 'Subscribe to Amaranth Campus News Alerts for major VSU stories and breaking updates.', crumb: 'Newsletter' },
   '/submit': { title: 'Submit a Story', description: 'Pitch or submit an article, essay, poem, or photo story to Amaranth.', crumb: 'Submit a Story' },
   '/submit/event': { title: 'Submit an Event', description: 'Send a campus event report or coverage request to the Amaranth newsroom.', crumb: 'Submit an Event' },
   '/search': { title: 'Search', description: 'Search stories, people, places, and topics across Amaranth.', crumb: 'Search' },

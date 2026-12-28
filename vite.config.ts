@@ -89,7 +89,7 @@ function devApi(names: string[]): Plugin {
 
 export default defineConfig({
   plugins: [
-    devApi(['submit']),
+    devApi(['submit', 'newsletter']),
     react(),
     tailwindcss(),
     preloadFonts([/montserrat-latin-wght-normal-[\w-]+\.woff2$/, /TrajanPro-Regular-[\w-]+\.ttf$/]),

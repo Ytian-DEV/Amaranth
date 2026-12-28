@@ -346,6 +346,20 @@ export type SiteSettingRow = {
   updated_by: string | null;
   updated_at: string;
 };
+export type NewsletterStatus = 'pending' | 'active' | 'unsubscribed';
+export type NewsletterSubscriberRow = {
+  id: string;
+  email: string;
+  name: string | null;
+  status: NewsletterStatus;
+  confirm_token: string;
+  unsubscribe_token: string;
+  confirmed_at: string | null;
+  unsubscribed_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export type AuditLogRow = {
   id: number;
   actor_id: string | null;
@@ -751,6 +765,7 @@ export type Database = {
       department_contacts: Table<DepartmentContactRow, 'name'>;
       site_settings: Table<SiteSettingRow, 'key' | 'value'>;
       audit_log: Table<AuditLogRow, 'action' | 'entity'>;
+      newsletter_subscribers: Table<NewsletterSubscriberRow, 'email'>;
       sk_editions: Table<SkEditionRow, 'year' | 'title' | 'starts_on' | 'ends_on'>;
       sk_factions: Table<SkFactionRow, 'edition_id' | 'name' | 'slug', [FK<'sk_factions', 'logo_asset_id', 'media_assets'>]>;
       sk_venues: Table<SkVenueRow, 'edition_id' | 'name' | 'slug'>;

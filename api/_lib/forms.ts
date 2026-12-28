@@ -2,7 +2,7 @@
 // "ticket" that carries a CAPTCHA-checked submission across its file uploads.
 import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 
-export type FormKind = 'comment' | 'article' | 'event' | 'contact';
+export type FormKind = 'comment' | 'article' | 'event' | 'contact' | 'newsletter';
 
 export const FORMS: Record<FormKind, { rpc: string; params: string[]; folder: 'submissions' | 'events' | null }> = {
   comment: { rpc: 'submit_comment', params: ['p_article_id', 'p_name', 'p_email', 'p_body', 'p_parent_id', 'p_website'], folder: null },
@@ -17,6 +17,7 @@ export const FORMS: Record<FormKind, { rpc: string; params: string[]; folder: 's
     folder: 'events',
   },
   contact: { rpc: 'send_contact_message', params: ['p_name', 'p_email', 'p_subject', 'p_category', 'p_message', 'p_website'], folder: null },
+  newsletter: { rpc: 'subscribe_newsletter', params: ['p_email', 'p_name', 'p_website'], folder: null },
 };
 
 // Same limits as the form and the intake bucket (supabase/v2/schema.sql)
