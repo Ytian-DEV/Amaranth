@@ -76,6 +76,8 @@ const publicRoutes: RouteObject[] = [
       { path: 'newsletter/confirm', lazy: async () => { const m = await import('@/features/public/newsletter/NewsletterActionPage'); return { Component: () => <m.NewsletterActionPage action="confirm" /> }; } },
       { path: 'newsletter/unsubscribe', lazy: async () => { const m = await import('@/features/public/newsletter/NewsletterActionPage'); return { Component: () => <m.NewsletterActionPage action="unsubscribe" /> }; } },
       { path: 'about', lazy: async () => ({ Component: (await import('@/features/public/about/AboutPage')).AboutPage }) },
+      { path: 'editorial-policy', lazy: async () => ({ Component: (await import('@/features/public/about/EditorialPolicyPage')).EditorialPolicyPage }) },
+      { path: 'terms', lazy: async () => ({ Component: (await import('@/features/public/about/TermsPage')).TermsPage }) },
       { path: 'privacy', lazy: async () => ({ Component: (await import('@/features/public/about/PrivacyPage')).PrivacyPage }) },
       { path: 'editorial-board', lazy: async () => ({ Component: (await import('@/features/public/about/EditorialBoardPage')).EditorialBoardPage }) },
       { path: 'search', lazy: async () => ({ Component: (await import('@/features/public/search/SearchPage')).SearchPage }) },

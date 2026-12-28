@@ -109,7 +109,7 @@ Priority levels:
 | [x] | GAP-10 | **Breaking news banner** | Added `BreakingBanner` (`PublicLayout.tsx`), pure validation helper in `settings.ts`, and `BreakingBannerCard` in `HomeTab.tsx` backed by `site_settings` key `breaking_banner` with dismissibility and expiry. | Add a dismissible, toggleable breaking-news banner in site settings for campus emergencies or major developing stories (with optional article link and expiry time). | P2 |
 | [x] | GAP-11 | **Newsletter / story alerts subscription** | Added `newsletter_subscribers` table/RPCs in `supabase/v2/schema.sql`, Turnstile-protected signup in `/api/submit` with optional Resend double opt-in, `/api/newsletter` confirm/unsubscribe endpoint, `/newsletter` pages, and admin `SubscribersTab` CSV export. | Add a reader subscription form (with confirmation/double opt-in and unsubscribe flow) to deliver digests or major news alerts. | P3 |
 | [x] | GAP-12 | **Reader comfort controls** | Added `ReadingProgressBar`, `ReaderToolbar` (`A−`/`A+` text sizes and light/dark reading mode toggle persisted in `localStorage`), and scoped `[data-reader-size]`/`[data-reader-theme]` styles in `app.css`. | Add a subtle scroll-progress indicator for long-form stories, accessible font-size adjustment, and optional light/dark reading preference. | P3 |
-| [ ] | GAP-13 | **Editorial policy, corrections policy & terms of use** | Only `/about` and `/privacy` exist under `src/features/public/about/`. | Publish transparent pages summarizing the editorial charter/standards, corrections policy, and commenting/terms-of-use guidelines, linked from the footer. | P2 |
+| [x] | GAP-13 | **Editorial policy, corrections policy & terms of use** | Added `/editorial-policy` (`EditorialPolicyPage.tsx`) and `/terms` (`TermsPage.tsx`), wired into router, nav, footer, comments moderation notice, `middleware.ts`, and `api/sitemap.ts`. | Publish transparent pages summarizing the editorial charter/standards, corrections policy, and commenting/terms-of-use guidelines, linked from the footer. | P2 |
 | [ ] | GAP-14 | **Stray `ComingSoon` fallback in Salingkusog** | Unknown `/salingkusog/*` routes or invalid match IDs render `"is coming soon"` (`src/features/public/salingkusog/SalingkusogPage.tsx`) instead of a 404. | Render `NotFoundPage` (or a domain-appropriate 404 state) for unknown hub routes and missing match IDs. | P2 |
 
 ## C. Newsroom CMS gaps (including half-wired database features)
@@ -162,7 +162,7 @@ Priority levels:
 - [ ] **GAP-16:** Build the Audit Log viewer UI (`audit_log`) in `/admin`.
 - [ ] **GAP-19:** Wire scheduled-article auto-publishing into `schema.sql` (`pg_cron`) or a Vercel Cron endpoint.
 - [x] **GAP-10:** Add a toggleable site-wide Breaking News banner.
-- [ ] **GAP-13:** Publish Editorial Standards, Corrections Policy, and Terms of Use pages.
+- [x] **GAP-13:** Publish Editorial Standards, Corrections Policy, and Terms of Use pages.
 - [ ] **GAP-14:** Replace `ComingSoon` fallbacks in `SalingkusogPage.tsx` with `NotFoundPage`.
 - [ ] **GAP-21:** Enforce `Content-Security-Policy` in `vercel.json` after clean report-only checks.
 - [ ] **GAP-22:** Add `manifest.webmanifest`, `apple-touch-icon`, and PNG favicon fallbacks.

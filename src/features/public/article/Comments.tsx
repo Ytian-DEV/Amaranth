@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Textarea } from '@/components/ui/Field';
 import { Alert, Spinner } from '@/components/ui/Feedback';
@@ -135,7 +136,11 @@ export function Comments({ comments, loading, open, onSubmit }: Props) {
           </div>
           <Turnstile />
           <p className="text-meta font-normal text-ink-muted">
-            Comments are moderated. Be kind, stay on topic, and don’t share personal information.
+            Comments are moderated. Be kind, stay on topic, and don’t share personal information. Read our{' '}
+            <Link to="/terms#comments" className="font-semibold text-green-700 underline underline-offset-2">
+              commenting guidelines
+            </Link>
+            .
           </p>
           <Button
             type="submit"
