@@ -92,7 +92,7 @@ export default defineConfig({
     devApi(['submit', 'newsletter', 'notify']),
     react(),
     tailwindcss(),
-    preloadFonts([/montserrat-latin-wght-normal-[\w-]+\.woff2$/, /TrajanPro-Regular-[\w-]+\.ttf$/]),
+    preloadFonts([/montserrat-latin-wght-normal-[\w-]+\.woff2$/, /TrajanPro-Regular-[\w-]+\.woff2$/]),
     resolveSiteMeta(),
   ],
   resolve: {
