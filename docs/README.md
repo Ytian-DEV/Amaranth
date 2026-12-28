@@ -37,6 +37,7 @@ Every statement is drawn from the code, the SQL files, the configuration or the 
 | AMR-DOC-12 | Project Management (WBS, timeline, risks, change log) | `12-project-management.md` | `.docx` |
 | AMR-DOC-13 | Limitations, Known Issues and Future Work | `13-limitations-future-work.md` | `.docx` |
 | AMR-DOC-14 | Glossary and Appendices | `14-glossary-appendices.md` | `.docx` |
+| AMR-DOC-15 | Public News & Articles Standards Audit (implemented inventory, 29 gaps, phased roadmap) | `15-news-standards-audit.md` | — |
 | AMR-DOC-20 | Defense Demo Script | `20-demo-script.md` | `.docx` |
 | AMR-DOC-21 | Defense Q&A Preparation (55 questions) | `21-qa-preparation.md` | `.docx` |
 | AMR-DOC-22 | One-Page Cheat Sheets | `22-cheat-sheets.md` | `.docx` |
