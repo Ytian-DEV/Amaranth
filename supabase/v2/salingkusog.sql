@@ -1173,4 +1173,70 @@ begin
   end if;
 end $$;
 
+-- -----------------------------------------------------------------------------
+-- Append-only score edit audit history (GAP-29)
+-- -----------------------------------------------------------------------------
+create table if not exists public.sk_score_history (
+  id bigserial primary key,
+  match_id uuid not null references public.sk_matches (id) on delete cascade,
+  changed_by uuid references public.profiles (id) on delete set null,
+  old_score_a numeric(8, 2),
+  old_score_b numeric(8, 2),
+  new_score_a numeric(8, 2),
+  new_score_b numeric(8, 2),
+  old_status public.sk_match_status,
+  new_status public.sk_match_status,
+  changed_at timestamptz not null default now()
+);
+create index if not exists sk_score_history_match_idx on public.sk_score_history (match_id, changed_at desc);
+
+create or replace function app.sk_record_score_history()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if old.score_a is distinct from new.score_a
+     or old.score_b is distinct from new.score_b
+     or old.status is distinct from new.status
+     or old.periods is distinct from new.periods then
+    insert into public.sk_score_history (
+      match_id,
+      changed_by,
+      old_score_a,
+      old_score_b,
+      new_score_a,
+      new_score_b,
+      old_status,
+      new_status
+    ) values (
+      new.id,
+      auth.uid(),
+      old.score_a,
+      old.score_b,
+      new.score_a,
+      new.score_b,
+      old.status,
+      new.status
+    );
+  end if;
+  return new;
+end;
+$$;
+
+revoke execute on function app.sk_record_score_history() from public;
+
+drop trigger if exists sk_matches_score_history on public.sk_matches;
+create trigger sk_matches_score_history
+  after update on public.sk_matches
+  for each row execute function app.sk_record_score_history();
+
+alter table public.sk_score_history enable row level security;
+drop policy if exists sk_score_history_read on public.sk_score_history;
+create policy sk_score_history_read on public.sk_score_history
+  for select to authenticated using (app.can_edit_sk());
+revoke all on public.sk_score_history from anon;
+grant select on public.sk_score_history to authenticated;
+
 commit;

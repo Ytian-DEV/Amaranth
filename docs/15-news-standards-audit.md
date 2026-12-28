@@ -140,7 +140,7 @@ Priority levels:
 | Status | ID | Missing feature | Current state / evidence | Public-news standard target | Priority |
 |---|---|---|---|---|---|
 | [x] | GAP-28 | **Contest-aware recap & faction contest history** | `RecapView` now renders a ranked `ContestScoreboard` for contest sessions (`is_contest` / entries) instead of empty TBD sides, and `factionProfile` / `FactionView` include a `Contest results` panel linking to `/salingkusog/match/:id`. | Show contest line-up/results cleanly on the recap route and include contest entries and placements on faction profiles. | P3 |
-| [ ] | GAP-29 | **Score edit audit history & offline scorekeeping** | Only `updated_by` (last editor) is stored on `sk_matches`; scorekeeping requires a live connection. | Record an append-only score/result edit log for accountability; evaluate queued offline writes if venue connectivity is unreliable. | P4 |
+| [x] | GAP-29 | **Score edit audit history & offline scorekeeping** | Added additive `public.sk_score_history` + trigger in `supabase/v2/salingkusog.sql`, collapsible Score edit history card in `Scorekeeper.tsx`, and a `localStorage` offline queue (`offlineQueue.ts`) with auto-sync and manual **Sync now** button. | Record an append-only score/result edit log for accountability; evaluate queued offline writes if venue connectivity is unreliable. | P4 |
 
 # 4. Recommended implementation roadmap (phased checklist)
 
@@ -181,4 +181,4 @@ Priority levels:
 - [x] **GAP-26:** Generate `src/lib/database.types.ts` via Supabase CLI.
 - [x] **GAP-28:** Make `/salingkusog/match/:id` contest-aware and show contest results on faction profiles.
 - [x] **GAP-27:** Add English / Filipino / Waray UI localization switcher (`I18nProvider` + `EN | FIL | WAR`).
-- [ ] **GAP-29:** Evaluate score-edit audit history and offline scorekeeping based on publication needs.
+- [x] **GAP-29:** Add score-edit audit history (`sk_score_history`) and offline scorekeeper queue.

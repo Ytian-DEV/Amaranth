@@ -614,6 +614,18 @@ export type SkMatchRow = {
   created_at: string;
   updated_at: string;
 };
+export type SkScoreHistoryRow = {
+  id: number;
+  match_id: string;
+  changed_by: string | null;
+  old_score_a: number | null;
+  old_score_b: number | null;
+  new_score_a: number | null;
+  new_score_b: number | null;
+  old_status: SkMatchStatus | null;
+  new_status: SkMatchStatus | null;
+  changed_at: string;
+};
 export type SkEntryStatus = 'ok' | 'dns' | 'dnf' | 'dq';
 /** One faction (or its athlete) in a contest session. */
 export type SkEntryRow = {
@@ -785,6 +797,7 @@ export type Database = {
       sk_events: Table<SkEventRow, 'sport_id' | 'name' | 'slug'>;
       sk_athletes: Table<SkAthleteRow, 'faction_id' | 'name' | 'slug', [FK<'sk_athletes', 'photo_asset_id', 'media_assets'>]>;
       sk_matches: Table<SkMatchRow, 'event_id' | 'scheduled_at', [FK<'sk_matches', 'recap_article_id', 'articles'>]>;
+      sk_score_history: Table<SkScoreHistoryRow, 'match_id', [FK<'sk_score_history', 'match_id', 'sk_matches'>]>;
       sk_athlete_stats: Table<
         SkAthleteStatsRow,
         'match_id' | 'athlete_id',

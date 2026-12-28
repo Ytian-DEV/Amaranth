@@ -1,12 +1,14 @@
-import { ArrowLeft, Minus, Pencil, Plus, Trash2 } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft, ChevronDown, History, Minus, Pencil, Plus, RefreshCw, Trash2, WifiOff } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Field, Input } from '@/components/ui/Field';
 import { Alert, EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback';
 import { Pill } from '@/components/ui/StatusPill';
-import type { SkEditionRow, SkFactionRow, SkMatchRow, SkMatchStatus, SkPeriod } from '@/lib/database.types';
+import type { SkEditionRow, SkFactionRow, SkMatchRow, SkMatchStatus, SkPeriod, SkScoreHistoryRow } from '@/lib/database.types';
 import { formatDateTime } from '@/lib/format';
+import { getSupabase } from '@/lib/supabase';
 import { Card, CardHeader } from '../../ui';
 import { clampScore, eventFinished, isKnockout, manilaDate, nextPeriodLabel, scoreSteps, statusActions, statusLabels } from '../scoring';
 import { skErrorText, useDeleteMatch, useMatchRealtime, useSkEntries, useSkMatch, useSkMatches, useSkPlacements, useUpdateMatch } from '../skApi';
@@ -14,6 +16,7 @@ import { ContestScorekeeper } from './ContestScorekeeper';
 import { BoxScore } from './BoxScore';
 import { GameModal } from './GameModal';
 import { namer, useSkLookups, type SkLookups } from './lookups';
+import { enqueueScorePatch, getQueuedPatch, isNetworkError, removeScorePatch, useOnlineStatus } from './offlineQueue';
 
 type Draft = Pick<SkMatchRow, 'score_a' | 'score_b' | 'periods' | 'live_note'>;
 const SAVE_DELAY = 600;
@@ -108,6 +111,75 @@ function Periods({ periods, sportLabelFrom, disabled, onChange }: { periods: SkP
   );
 }
 
+function ScoreHistoryCard({ matchId }: { matchId: string }) {
+  const [open, setOpen] = useState(false);
+  const query = useQuery({
+    queryKey: ['sk-score-history', matchId],
+    enabled: open,
+    queryFn: async (): Promise<{ rows: SkScoreHistoryRow[]; missingTable: boolean }> => {
+      const { data, error } = await getSupabase()
+        .from('sk_score_history')
+        .select('*')
+        .eq('match_id', matchId)
+        .order('changed_at', { ascending: false })
+        .limit(25);
+      if (error) {
+        if ((error as { code?: string }).code === '42P01') return { rows: [], missingTable: true };
+        throw error;
+      }
+      return { rows: data ?? [], missingTable: false };
+    },
+  });
+
+  return (
+    <Card>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-2 text-left"
+      >
+        <span className="inline-flex items-center gap-2 font-serif text-headline-s text-ink">
+          <History className="size-4 text-ink-muted" aria-hidden />
+          Score edit history
+        </span>
+        <ChevronDown className={`size-4 text-ink-muted transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
+      </button>
+      {open && (
+        <div className="mt-3 border-t border-line pt-3">
+          {query.isPending && <Skeleton className="h-16" />}
+          {query.error && <Alert tone="error">{skErrorText(query.error)}</Alert>}
+          {query.data?.missingTable && (
+            <p className="text-meta text-ink-muted">
+              Score edit history requires running the latest `salingkusog.sql` migration (`sk_score_history`).
+            </p>
+          )}
+          {query.data && !query.data.missingTable && query.data.rows.length === 0 && (
+            <p className="text-meta text-ink-muted">No score or status edits recorded yet.</p>
+          )}
+          {query.data && query.data.rows.length > 0 && (
+            <ul className="divide-y divide-line text-meta">
+              {query.data.rows.map((r) => (
+                <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <span className="tabular-nums text-ink">
+                    {r.old_score_a ?? '–'}–{r.old_score_b ?? '–'} → <strong>{r.new_score_a ?? '–'}–{r.new_score_b ?? '–'}</strong>
+                    {r.old_status !== r.new_status && (
+                      <span className="ml-2 text-ink-muted">
+                        ({r.old_status ?? '–'} → {r.new_status ?? '–'})
+                      </span>
+                    )}
+                  </span>
+                  <span className="text-ink-muted">{formatDateTime(r.changed_at)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </Card>
+  );
+}
+
 export function ScorekeeperView({
   match,
   lookups,
@@ -118,6 +190,8 @@ export function ScorekeeperView({
   onEdit,
   onDelete,
   boxScore,
+  history,
+  offlineNotice,
 }: {
   match: SkMatchRow;
   lookups: SkLookups;
@@ -128,6 +202,8 @@ export function ScorekeeperView({
   onEdit: () => void;
   onDelete: () => void;
   boxScore?: React.ReactNode;
+  history?: React.ReactNode;
+  offlineNotice?: React.ReactNode;
 }) {
   const n = namer(lookups);
   const sport = n.eventSport(match.event_id);
@@ -164,6 +240,7 @@ export function ScorekeeperView({
         </p>
       </div>
 
+      {offlineNotice}
       {error && <Alert tone="error">{error}</Alert>}
       {closed && <Alert tone="info">This game is {statusLabels[match.status].toLowerCase()}. Reopen it to change the score.</Alert>}
 
@@ -190,6 +267,8 @@ export function ScorekeeperView({
 
       {boxScore}
 
+      {history}
+
       <div className="flex flex-wrap gap-2 border-t border-line pt-4">
         <Button variant="outline" size="sm" icon={<Pencil className="size-4" aria-hidden />} onClick={onEdit}>
           Edit game details
@@ -206,6 +285,8 @@ export function ScorekeeperView({
 export function Scorekeeper({ edition }: { edition: SkEditionRow }) {
   const { matchId } = useParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const online = useOnlineStatus();
   const match = useSkMatch(matchId);
   const lookups = useSkLookups(edition.id);
   const allGames = useSkMatches(edition.id);
@@ -214,6 +295,8 @@ export function Scorekeeper({ edition }: { edition: SkEditionRow }) {
   const update = useUpdateMatch(matchId ?? '');
   const del = useDeleteMatch();
   const [draft, setDraft] = useState<Partial<Draft>>({});
+  const [queued, setQueued] = useState(() => (matchId ? getQueuedPatch(matchId) : undefined));
+  const [syncing, setSyncing] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
@@ -227,6 +310,33 @@ export function Scorekeeper({ edition }: { edition: SkEditionRow }) {
   const isEditing = useCallback(() => Object.keys(draftRef.current).length > 0 || pendingRef.current, []);
   useMatchRealtime(matchId, isEditing);
 
+  const syncQueued = useCallback(async () => {
+    if (!matchId) return;
+    const item = getQueuedPatch(matchId);
+    if (!item || !Object.keys(item.patch).length) return;
+    setSyncing(true);
+    setError(null);
+    try {
+      await mutateAsync(item.patch);
+      removeScorePatch(matchId);
+      setQueued(undefined);
+      setSaved(true);
+      void queryClient.invalidateQueries({ queryKey: ['sk-score-history', matchId] });
+    } catch (err) {
+      if (!isNetworkError(err)) setError(skErrorText(err));
+    } finally {
+      setSyncing(false);
+    }
+  }, [matchId, mutateAsync, queryClient]);
+
+  useEffect(() => {
+    setQueued(matchId ? getQueuedPatch(matchId) : undefined);
+  }, [matchId]);
+
+  useEffect(() => {
+    if (online && queued) void syncQueued();
+  }, [online, queued, syncQueued]);
+
   const flush = useCallback(
     async (extra: Partial<SkMatchRow> = {}) => {
       clearTimeout(timer.current);
@@ -234,14 +344,29 @@ export function Scorekeeper({ edition }: { edition: SkEditionRow }) {
       if (!Object.keys(patch).length) return;
       setDraft({});
       setError(null);
+      if (matchId && !navigator.onLine) {
+        enqueueScorePatch(matchId, patch);
+        setQueued(getQueuedPatch(matchId));
+        return;
+      }
       try {
         await mutateAsync(patch);
+        if (matchId) {
+          removeScorePatch(matchId);
+          setQueued(undefined);
+          void queryClient.invalidateQueries({ queryKey: ['sk-score-history', matchId] });
+        }
         setSaved(true);
       } catch (err) {
-        setError(skErrorText(err));
+        if (matchId && isNetworkError(err)) {
+          enqueueScorePatch(matchId, patch);
+          setQueued(getQueuedPatch(matchId));
+        } else {
+          setError(skErrorText(err));
+        }
       }
     },
-    [mutateAsync],
+    [matchId, mutateAsync, queryClient],
   );
 
   // save the last taps when leaving the screen
@@ -251,7 +376,7 @@ export function Scorekeeper({ edition }: { edition: SkEditionRow }) {
   if (match.isPending || !lookups.data) return <Skeleton className="h-96" />;
   if (!match.data) return <EmptyState title="Game not found" action={<Link to="/admin/salingkusog/scores" className="text-button text-green-700 underline">Back to all games</Link>} />;
 
-  const shown: SkMatchRow = { ...match.data, ...draft };
+  const shown: SkMatchRow = { ...match.data, ...(queued?.patch ?? {}), ...draft };
 
   // the event's last game or contest is in and no medals are saved yet: send staff to confirm them
   const eventGames = (allGames.data ?? []).map((g) => (g.id === shown.id ? shown : g)).filter((g) => g.event_id === shown.event_id);
@@ -316,6 +441,28 @@ export function Scorekeeper({ edition }: { edition: SkEditionRow }) {
           del.mutate(shown.id, { onSuccess: () => navigate('/admin/salingkusog/scores'), onError: (err) => setError(skErrorText(err)) });
         }}
         boxScore={<BoxScore match={shown} lookups={lookups.data} disabled={shown.status === 'cancelled'} onTeamStats={(team_stats) => void flush({ team_stats })} />}
+        history={<ScoreHistoryCard matchId={shown.id} />}
+        offlineNotice={
+          !online || queued ? (
+            <Alert tone="info">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2">
+                  <WifiOff className="size-4 shrink-0" aria-hidden />
+                  {!online
+                    ? queued
+                      ? 'Offline — score updates are queued locally and will sync automatically when reconnected.'
+                      : 'Offline — score changes will be queued on this device until you reconnect.'
+                    : `Pending offline changes (${Object.keys(queued?.patch ?? {}).length} field${Object.keys(queued?.patch ?? {}).length === 1 ? '' : 's'}) ready to sync.`}
+                </span>
+                {online && queued && (
+                  <Button size="sm" variant="outline" loading={syncing} icon={<RefreshCw className="size-3.5" aria-hidden />} onClick={() => void syncQueued()}>
+                    Sync now
+                  </Button>
+                )}
+              </div>
+            </Alert>
+          ) : null
+        }
       />
       {editing && <GameModal lookups={lookups.data} match={match.data} day={manilaDate(match.data.scheduled_at)} onClose={() => setEditing(false)} />}
     </>
