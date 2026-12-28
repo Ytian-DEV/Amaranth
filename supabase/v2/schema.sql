@@ -2270,4 +2270,45 @@ begin
 exception when others then null;
 end $$;
 
+-- -----------------------------------------------------------------------------
+-- Data retention cleanup (RA 10173; scheduled nightly when pg_cron is enabled)
+-- -----------------------------------------------------------------------------
+create or replace function app.cleanup_retention()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  -- Rejected/spam comments > 90 days
+  delete from public.article_comments
+  where status in ('rejected', 'spam') and created_at < now() - interval '90 days';
+
+  -- Closed/spam contact messages > 24 months
+  delete from public.contact_messages
+  where status in ('resolved', 'spam') and created_at < now() - interval '24 months';
+
+  -- Declined/converted submissions and event reports > 24 months
+  delete from public.article_submissions
+  where status in ('declined', 'converted') and created_at < now() - interval '24 months';
+
+  delete from public.event_reports
+  where status in ('declined', 'converted') and created_at < now() - interval '24 months';
+
+  -- Orphaned intake file metadata older than 48 hours
+  delete from public.intake_files f
+  where f.created_at < now() - interval '48 hours'
+    and (f.submission_id is null or not exists (select 1 from public.article_submissions s where s.id = f.submission_id))
+    and (f.event_report_id is null or not exists (select 1 from public.event_reports e where e.id = f.event_report_id));
+end;
+$$;
+
+do $$
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.schedule('amaranth-retention-nightly', '30 16 * * *', 'select app.cleanup_retention()');
+  end if;
+exception when others then null;
+end $$;
+
 commit;
