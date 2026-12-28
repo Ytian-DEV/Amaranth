@@ -1,0 +1,183 @@
+---
+title: "Public News & Articles Standards Audit"
+subtitle: "Amaranth v2 — implemented inventory, gap analysis, and prioritized launch roadmap"
+version: "1.0"
+date: "2026-12-29"
+---
+
+# Document control
+
+| Field | Value |
+|---|---|
+| Title | Public News & Articles Standards Audit |
+| Document ID | AMR-DOC-15 |
+| Version | 1.0 |
+| Date | 2026-12-29 |
+| Author | Amaranth development team |
+| Status | Active implementation checklist |
+| Scope | `src/`, `api/`, `middleware.ts`, `supabase/v2/`, `vercel.json`, `scripts/`, `docs/` |
+
+# Contents
+
+1. Executive summary
+2. Implemented features inventory
+3. Not yet implemented — public news & articles standards gap analysis
+4. Recommended implementation roadmap (phased checklist)
+
+\newpage
+
+# 1. Executive summary
+
+Amaranth v2 already covers the core foundation of a modern student newsroom and public publication: a responsive public news site with 12 custom section landings, a full article reading experience with moderated threaded comments, a role-based newsroom CMS (`/admin`) backed by PostgreSQL Row Level Security (50 tables, 97 RLS policies), cookie-less first-party analytics, crawler-friendly Open Graph middleware, basic SEO endpoints (`/sitemap.xml`, `/rss.xml`, `/robots.txt`), and the Salingkusog intramurals hub.
+
+Baseline verification run during this audit:
+
+- **Typography:** Self-hosted `Montserrat Variable` (UI, body, and headlines) paired with `Trajan Pro Regular` (`src/assets/fonts/TrajanPro-Regular.ttf`, wordmark only; replaced `@fontsource/cinzel`).
+- **Accessibility contrast:** `npm run check:contrast` passes WCAG AA across all design-token color pairs.
+- **Automated tests:** 48 Vitest files (259 unit/component tests; 1 parallel-run timeout on `SportsLanding.test.tsx`, passed 7/7 on rerun) and 6 SQL test files (278 RLS/trigger/RPC checks via `npm run db:test`).
+- **Static checks & build:** `eslint .`, `tsc -b`, and `vite build` pass cleanly.
+
+This document catalogs everything **already implemented** and tracks **29 remaining gaps (`GAP-01`–`GAP-29`)** measured against industry standards for a public news and articles website (news SEO, journalism UX, half-wired CMS workflows, web platform hardening, privacy, and DevOps).
+
+# 2. Implemented features inventory
+
+## 2.1 Public news & articles site
+
+| Area | What is implemented | Key files |
+|---|---|---|
+| Routing & sections | Front page (`/`), `/latest`, 12 custom section landings (`News`, `Sports`, `Feature`, `Literary`, `Blogs`, `Specials`, `Views`, `Science & Technology`, `Investigative`, `Explainer`, `Bulletin`, `Stories`), and legacy v1 URL redirects | `src/app/router.tsx`, `src/features/public/home/`, `src/features/public/section/` |
+| Front page curation | Hero/featured slots and configurable "Latest" news ticker | `src/features/public/home/HomeView.tsx`, `src/features/cms/settings/HomeTab.tsx` |
+| Article reading page | Breadcrumb, category pill, headline and dek, cover image with caption/alt, byline and avatars, published & updated dates, reading time, DOMPurify-sanitized HTML body, tag chips, author bio cards, related stories, staff draft preview banner, news-tip CTA | `src/features/public/article/ArticlePage.tsx`, `src/features/public/article/ArticleView.tsx`, `src/lib/sanitize.ts` |
+| Social sharing | Facebook, Messenger, X, Copy Link, and native Web Share API buttons with share tracking | `src/features/public/article/ShareButtons.tsx` |
+| Comments | Threaded replies, global and per-article enable toggles, moderation queue, Turnstile verification, and server-side rate limiting | `src/features/public/article/Comments.tsx`, `api/submit.ts` |
+| Search & archives | Full-text search and tag filtering (`/search`), monthly archives (`/archives/:month`), and public print-issues shelf (`/archives`) | `src/features/public/search/`, `src/features/public/archives/` |
+| Intake & info pages | Story submission (`/submit`), event report (`/submit/event`), contact form and desk directory (`/contact`), About (`/about`), Editorial Board (`/editorial-board`), Privacy notice (`/privacy`), 404 page, and route error boundary | `src/features/public/intake/`, `src/features/public/about/`, `src/features/public/NotFoundPage.tsx`, `src/app/RouteError.tsx` |
+| Accessibility & styling | Skip link, semantic landmarks, reduced-motion support, self-hosted `Montserrat Variable` + `Trajan Pro Regular`, WCAG AA verified color tokens | `src/features/public/layout/PublicLayout.tsx`, `src/styles/tokens.css`, `src/styles/app.css`, `scripts/check-contrast.mjs` |
+
+## 2.2 Newsroom CMS (`/admin`)
+
+| Area | What is implemented | Key files |
+|---|---|---|
+| Auth & RBAC | 7 staff roles (`super_admin`, `editor_in_chief`, `managing_editor`, `business_manager`, `section_editor`, `staff_writer`, `contributor`) plus Salingkusog team flag, invite-only signup, password reset, enforced by Postgres RLS (97 policies across 50 tables) | `src/features/auth/`, `supabase/v2/schema.sql`, `src/features/cms/people/` |
+| Editorial workflow & editor | TipTap rich-text editor (autosave, up to 50 revisions with restore, editorial notes), enforced state machine (`draft → submitted → in_review → scheduled/published/archived/rejected`), SEO title/description/OG image overrides, featured flags | `src/features/cms/articles/editor/RichText.tsx`, `src/features/cms/articles/editor/ArticleEditorPage.tsx`, `src/features/cms/articles/editor/WorkflowPanel.tsx`, `src/features/cms/articles/editor/HistoryPanels.tsx` |
+| Media library | Multi-size WebP compression on upload, alt-text flagging, search, usage tracking, and web-size backfill | `src/features/cms/media/`, `src/lib/images.ts` |
+| Intake, moderation & people | Submission and event report review with one-click convert-to-draft, comment moderation, contact inbox, front-page slot curation, sections/categories/desks/general settings, staff accounts, invites, contributors, and editorial board terms | `src/features/cms/intake/`, `src/features/cms/settings/`, `src/features/cms/people/` |
+| First-party analytics | Cookie-less tracking of pageviews, readers, read time, scroll depth, shares, referrers, devices, and staff active time; honors Do Not Track and Global Privacy Control; nightly rollup and 13-month raw retention via `pg_cron` | `api/e.ts`, `api/_lib/traffic.ts`, `src/features/public/analytics/`, `src/features/cms/statistics/`, `supabase/v2/stats.sql` |
+
+## 2.3 Salingkusog intramurals module
+
+| Area | What is implemented | Key files |
+|---|---|---|
+| Public hub (`/salingkusog/*`) | Medal tally, points-race timeline, schedule with URL filters, winners by category, faction profiles, sport brackets/standings/contest results, match recaps, venues, full-screen countdown (`/salingkusog-2026/countdown`), and Supabase Realtime updates | `src/features/public/salingkusog/` |
+| Newsroom tools (`/admin/salingkusog/*`) | Edition setup, factions, sports/events, venues, athletes, CSV schedule import, automatic bracket/round-robin generator with auto-advance, live game and contest scorekeepers, podium/medal confirmation, awards, team access, and downloadable canvas PNG social cards | `src/features/cms/salingkusog/`, `supabase/v2/salingkusog.sql` |
+
+## 2.4 Server layer, basic SEO & quality gates
+
+| Area | What is implemented | Key files |
+|---|---|---|
+| Edge/serverless endpoints | `/api/r` (edge-cached public reads), `/api/e` (analytics ingest), `/api/submit` (Turnstile + signed intake uploads), `/sitemap.xml`, `/rss.xml`, `/robots.txt` | `api/r.ts`, `api/e.ts`, `api/submit.ts`, `api/sitemap.ts`, `api/rss.ts`, `api/robots.ts` |
+| Crawler Open Graph middleware | Injects `<title>`, description, canonical URL, `og:*`, `twitter:*`, `article:published_time`, and `article:section` for social and search crawlers | `middleware.ts`, `api/_lib/seo.ts`, `src/lib/usePageMeta.ts` |
+| Security headers & tests | Security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, HSTS, report-only CSP), Vitest suite (48 files), SQL RLS/trigger/RPC test suite (6 files), WCAG contrast checker | `vercel.json`, `scripts/db-test.mjs`, `scripts/check-contrast.mjs`, `supabase/tests/` |
+
+# 3. Not yet implemented — public news & articles standards gap analysis
+
+Priority levels:
+
+- **P1:** Essential for a public news launch (SEO, journalism fundamentals, security/privacy blockers).
+- **P2:** High-value standards and already-backed CMS features.
+- **P3:** Editorial workflow polish, reader retention, and engineering automation.
+- **P4:** Longer-term expansion and edge-case enhancements.
+
+## A. News SEO & discoverability standards
+
+| Status | ID | Missing feature | Current state / evidence | Public-news standard target | Priority |
+|---|---|---|---|---|---|
+| [x] | GAP-01 | **JSON-LD structured data (`schema.org`)** | Added shared JSON-LD builders in `api/_lib/seo.ts` (`NewsArticle`, `NewsMediaOrganization`, `WebSite`, `BreadcrumbList`, `ProfilePage`, `CollectionPage`), injected in `middleware.ts` and mirrored client-side via `src/lib/usePageMeta.ts`. | Emit `NewsArticle` (`headline`, `image`, `datePublished`, `dateModified`, `author`, `publisher`), `Organization`, `BreadcrumbList`, and `WebSite` (`SearchAction`) for Google News, Discover, and rich results. | P1 |
+| [x] | GAP-02 | **Google News sitemap (`/news-sitemap.xml`) & sitemap completeness** | Added `api/news-sitemap.ts`, rewrite in `vercel.json`, `api/robots.ts` reference, and expanded `api/sitemap.ts` with monthly archives, authors, and tags. | Add `/news-sitemap.xml` (`xmlns:news`) covering the last 48 hours of published articles, rewrite in `vercel.json`, reference it in `api/robots.ts`, and include archive/author URLs in `/sitemap.xml`. | P1 |
+| [x] | GAP-03 | **Complete crawler & client meta tags** | Expanded `middleware.ts` to cover all public routes and article tags/authors/dimensions, mirrored `twitter:*`/`article:*`/`og:image:alt` in `src/lib/usePageMeta.ts`, and resolved absolute default `og:image` in `vite.config.ts`. | Serve route-specific crawler meta across all public pages, complete article Open Graph tags, mirror them in `usePageMeta.ts`, and use an absolute default `og:image` URL. | P1 |
+| [x] | GAP-04 | **Author / journalist profile pages (`/author/:slug`)** | Added `/author/:slug` (`src/features/public/author/`), linked bylines and bio cards in `ArticleView.tsx`, added `contributors` to `/api/r` cache whitelist, and added optional `social_links` support in `schema.sql` and CMS `ContributorsTab.tsx`. | Add `/author/:slug` displaying bio, role, avatar, social links, and all published articles by that writer; link bylines and author bio cards to the profile page. | P1 |
+| [x] | GAP-05 | **RSS 2.0 news completeness & discoverability** | Upgraded `api/rss.ts` and `api/_lib/seo.ts` with `<enclosure>`, `<media:content>`, `<content:encoded>`, and dynamic section `<atom:link rel="self">`; added RSS links in `Footer.tsx`, `SectionView.tsx`, and `SectionIntro`, plus `<link rel="alternate">` in `usePageMeta.ts`. | Include media enclosures, full/clean `<content:encoded>`, dynamic `<atom:link rel="self">` matching `?section=`, and expose RSS links in `Footer.tsx` and section headers. | P1 |
+| [x] | GAP-06 | **Dedicated topic / tag landing pages (`/tag/:slug`)** | Added `/tag/:slug` (`src/features/public/tag/`), optional `tags.description` in `schema.sql`, updated tag chips in `ArticleView.tsx`, and added tags to `/sitemap.xml` and `middleware.ts`. | Add `/tag/:slug` routes with tag heading/description, pagination, canonical URL, crawler meta, and inclusion in `/sitemap.xml`. | P3 |
+
+## B. Journalism & public reading experience standards
+
+| Status | ID | Missing feature | Current state / evidence | Public-news standard target | Priority |
+|---|---|---|---|---|---|
+| [ ] | GAP-07 | **Print stylesheet (`@media print`) & print button** | No `@media print` rules in `src/styles/app.css`. Printing includes navigation bars, share buttons, comment forms, and footer. | Add print CSS hiding site chrome and interactive widgets while keeping masthead, headline, byline, body, figures, and canonical URL; add an optional Print action on articles. | P1 |
+| [ ] | GAP-08 | **Body image captions, photo credits & editorial blocks** | `src/features/cms/articles/editor/RichText.tsx` inserts bare `<img>` tags with `alt` only; no inline `<figure>`/`<figcaption>`, photographer credits, pull-quote attributions, tables, or callout/factbox blocks. | Extend TipTap with a captioned figure node (caption + photo credit), pull-quote attribution, tables, and editorial callout/factbox blocks, styled cleanly in `.prose-article`. | P1 |
+| [ ] | GAP-09 | **Corrections / editor's note system** | `/contact` accepts "Editorial / corrections", but articles have no correction notice or editor's note field or banner. | Add a structured correction / editor's note field (text + timestamp) in the schema and editor, rendering a prominent dated banner on published articles when populated. | P1 |
+| [ ] | GAP-10 | **Breaking news banner** | A "Latest" ticker exists (`src/features/cms/settings/HomeTab.tsx`), but there is no urgent site-wide alert bar. | Add a dismissible, toggleable breaking-news banner in site settings for campus emergencies or major developing stories (with optional article link and expiry time). | P2 |
+| [ ] | GAP-11 | **Newsletter / story alerts subscription** | No email digest or story-alert signup exists. | Add a reader subscription form (with confirmation/double opt-in and unsubscribe flow) to deliver digests or major news alerts. | P3 |
+| [ ] | GAP-12 | **Reader comfort controls** | No reading progress bar, text-size toggle, or dark reading mode on articles. | Add a subtle scroll-progress indicator for long-form stories, accessible font-size adjustment, and optional light/dark reading preference. | P3 |
+| [ ] | GAP-13 | **Editorial policy, corrections policy & terms of use** | Only `/about` and `/privacy` exist under `src/features/public/about/`. | Publish transparent pages summarizing the editorial charter/standards, corrections policy, and commenting/terms-of-use guidelines, linked from the footer. | P2 |
+| [ ] | GAP-14 | **Stray `ComingSoon` fallback in Salingkusog** | Unknown `/salingkusog/*` routes or invalid match IDs render `"is coming soon"` (`src/features/public/salingkusog/SalingkusogPage.tsx`) instead of a 404. | Render `NotFoundPage` (or a domain-appropriate 404 state) for unknown hub routes and missing match IDs. | P2 |
+
+## C. Newsroom CMS gaps (including half-wired database features)
+
+| Status | ID | Missing feature | Current state / evidence | Public-news standard target | Priority |
+|---|---|---|---|---|---|
+| [ ] | GAP-15 | **Print issues management UI (`publication_issues`)** | Table, `archives` storage bucket, RLS policies, and public `/archives` reader page exist, but there is no `/admin` UI to manage them. | Add a Print Issues screen in `/admin` allowing publishers to create/edit issues, upload PDFs and cover images, and link articles to issues. | P2 |
+| [ ] | GAP-16 | **Audit log viewer UI (`audit_log`)** | Database triggers write admin/security events to `audit_log` with `is_admin()` read RLS, but there is no `/admin` screen to inspect them. | Add a filterable, paginated Audit Log viewer (actor, action, entity, date range) accessible to `super_admin` and `editor_in_chief`. | P2 |
+| [ ] | GAP-17 | **Editorial workflow notifications** | No email or in-app notifications exist (`package.json` has no mail library). | Notify editors/writers on article submission, review return/rejection, publication, and incoming public submissions or comments. | P3 |
+| [ ] | GAP-18 | **Self-service staff profile page** | Staff cannot edit their own display name, bio, avatar, or password inside `/admin` (only via password reset or editors editing `contributors`). | Add `/admin/profile` for signed-in staff to update personal profile details and change passwords directly. | P3 |
+| [ ] | GAP-19 | **Built-in scheduled-article auto-publisher** | Scheduled publishing relies on an optional manual `pg_cron` job described in `docs/v2/DB.md`, not wired into `schema.sql` or a Vercel Cron endpoint. | Wire automated scheduled publishing directly into `supabase/v2/schema.sql` (`pg_cron`) or a secured Vercel Cron route so scheduled stories publish reliably. | P2 |
+| [ ] | GAP-20 | **Admin MFA enrollment UI** | No in-app TOTP MFA enrollment or challenge flow exists; relies solely on Supabase dashboard configuration. | Provide in-app TOTP MFA enrollment and verification prompts, prioritizing `super_admin` and `editor_in_chief` accounts. | P2 |
+
+## D. Web platform, security, privacy, performance & DevOps standards
+
+| Status | ID | Missing feature | Current state / evidence | Public-news standard target | Priority |
+|---|---|---|---|---|---|
+| [ ] | GAP-21 | **Enforcing Content-Security-Policy (CSP)** | `vercel.json` sends `Content-Security-Policy-Report-Only`. | After verifying zero violations in preview/production reports, switch the header to enforcing `Content-Security-Policy`. | P2 |
+| [ ] | GAP-22 | **PWA manifest & full icon set** | `index.html` only defines `/amaranth-logo.svg` as `<link rel="icon">`. | Add `manifest.webmanifest`, `apple-touch-icon` (`180x180`), and PNG favicon fallbacks (`192x192`, `512x512`, `32x32`) for iOS, Android, and search results. | P2 |
+| [ ] | GAP-23 | **Wordmark font size optimization** | `src/assets/fonts/TrajanPro-Regular.ttf` is ~520 kB uncompressed and preloaded on every page. | Subset to Latin characters and convert to `.woff2` (~25–50 kB) to reduce LCP and mobile bandwidth, updating `vite.config.ts` preload pattern and `@font-face`. | P2 |
+| [ ] | GAP-24 | **Data Privacy Act (RA 10173) completeness** | `src/features/public/about/PrivacyPage.tsx` does not disclose Salingkusog athlete data/photos or name a privacy contact/DPO; no automated retention cleanup for old forms/comments or orphaned `intake` uploads. | Update `/privacy` to cover athlete data, photo consent, and DPO contact; add scheduled retention cleanup jobs for comments, submissions, event reports, contact messages, and orphaned `intake` files. | P1 |
+| [ ] | GAP-25 | **CI/CD pipeline & end-to-end tests** | `.github/` contains prompts only (no workflows); no Playwright E2E browser tests exist. | Add GitHub Actions running `npm run check` and `npm run db:test` on PRs, plus Playwright E2E tests covering reading, search, intake, login, publishing, and Salingkusog flows. | P2 |
+| [ ] | GAP-26 | **Generated database types** | `src/lib/database.types.ts` is hand-maintained and can drift from `supabase/v2/*.sql`. | Generate types directly from the PostgreSQL schema via Supabase CLI and verify sync in CI. | P3 |
+| [ ] | GAP-27 | **Multilingual support (Filipino / Waray)** | Interface is English-only. | Consider localized UI strings and/or bilingual article metadata if Filipino and Waray readership is targeted. | P4 |
+
+## E. Salingkusog edge cases
+
+| Status | ID | Missing feature | Current state / evidence | Public-news standard target | Priority |
+|---|---|---|---|---|---|
+| [ ] | GAP-28 | **Contest-aware recap & faction contest history** | Opening `/salingkusog/match/:id` for a contest renders an empty two-sided recap; `src/features/public/salingkusog/factions.ts` lists two-sided matches only (medals are counted). | Show contest line-up/results cleanly on the recap route and include contest entries and placements on faction profiles. | P3 |
+| [ ] | GAP-29 | **Score edit audit history & offline scorekeeping** | Only `updated_by` (last editor) is stored on `sk_matches`; scorekeeping requires a live connection. | Record an append-only score/result edit log for accountability; evaluate queued offline writes if venue connectivity is unreliable. | P4 |
+
+# 4. Recommended implementation roadmap (phased checklist)
+
+## Phase 1 — News launch essentials (highest public impact)
+
+- [x] **GAP-01:** Add JSON-LD (`NewsArticle`, `Organization`, `BreadcrumbList`, `WebSite`) in `middleware.ts` / `api/_lib/seo.ts` and client-side article pages.
+- [x] **GAP-02:** Add `/news-sitemap.xml` and expand `/sitemap.xml` with archive and author URLs.
+- [x] **GAP-03:** Complete crawler meta tags in `middleware.ts`, mirror tags in `usePageMeta.ts`, and use an absolute default `og:image` in `index.html`.
+- [x] **GAP-04:** Build `/author/:slug` profile pages and link article bylines and bio cards to them.
+- [x] **GAP-05:** Upgrade `/rss.xml` with media enclosures, `<content:encoded>`, dynamic section `<atom:link>`, and visible RSS links.
+- [ ] **GAP-07:** Add `@media print` styles in `src/styles/app.css` and an article print button.
+- [ ] **GAP-08:** Extend TipTap (`RichText.tsx`) with inline captioned figures/photo credits, pull-quote attributions, tables, and editorial callouts.
+- [ ] **GAP-09:** Add structured Corrections / Editor's Note field and article banner.
+- [ ] **GAP-24:** Update `/privacy` for Salingkusog athlete data and DPO contact, and add retention/orphan-file cleanup jobs.
+
+## Phase 2 — Half-wired CMS & production web standards
+
+- [ ] **GAP-15:** Build the Print Issues manager UI (`publication_issues`) in `/admin`.
+- [ ] **GAP-16:** Build the Audit Log viewer UI (`audit_log`) in `/admin`.
+- [ ] **GAP-19:** Wire scheduled-article auto-publishing into `schema.sql` (`pg_cron`) or a Vercel Cron endpoint.
+- [ ] **GAP-10:** Add a toggleable site-wide Breaking News banner.
+- [ ] **GAP-13:** Publish Editorial Standards, Corrections Policy, and Terms of Use pages.
+- [ ] **GAP-14:** Replace `ComingSoon` fallbacks in `SalingkusogPage.tsx` with `NotFoundPage`.
+- [ ] **GAP-21:** Enforce `Content-Security-Policy` in `vercel.json` after clean report-only checks.
+- [ ] **GAP-22:** Add `manifest.webmanifest`, `apple-touch-icon`, and PNG favicon fallbacks.
+- [ ] **GAP-23:** Subset `TrajanPro-Regular.ttf` to Latin `.woff2` and update `@font-face` and Vite preload pattern.
+- [ ] **GAP-20:** Add in-app TOTP MFA enrollment/challenge flow for `super_admin` and `editor_in_chief`.
+- [ ] **GAP-25 (CI):** Add GitHub Actions workflow running `npm run check` and `npm run db:test` on pull requests.
+
+## Phase 3 — Editorial growth, reader experience & engineering polish
+
+- [x] **GAP-06:** Build dedicated `/tag/:slug` topic landing pages.
+- [ ] **GAP-11:** Add newsletter / story-alert email subscriptions.
+- [ ] **GAP-12:** Add reading progress bar, text-size toggle, and optional dark reading mode.
+- [ ] **GAP-17:** Add email and/or in-app workflow notifications.
+- [ ] **GAP-18:** Add `/admin/profile` self-service staff profile page.
+- [ ] **GAP-25 (E2E):** Add Playwright end-to-end tests for critical public and CMS flows.
+- [ ] **GAP-26:** Generate `src/lib/database.types.ts` via Supabase CLI.
+- [ ] **GAP-28:** Make `/salingkusog/match/:id` contest-aware and show contest results on faction profiles.
+- [ ] **GAP-27 & GAP-29:** Evaluate Filipino/Waray localization, score-edit audit history, and offline scorekeeping based on publication needs.
