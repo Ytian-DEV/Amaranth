@@ -1,12 +1,13 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { Field, Input, Select, Textarea } from '@/components/ui/Field';
+import { Checkbox, Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { Alert, Skeleton } from '@/components/ui/Feedback';
 import type { Json } from '@/lib/database.types';
 import { errorText } from '@/lib/errors';
 import { formatShortDate } from '@/lib/format';
 import { useDebounced } from '@/lib/useDebounced';
+import type { BreakingBannerSetting } from '@/features/public/settings';
 import { Card, CardHeader } from '../ui';
 import { searchLiveArticles, useHomeSlots, useSaveSetting, useSaveSlot, useSetting, type SlotWithTitle } from './settingsApi';
 
@@ -143,6 +144,124 @@ function TickerCard() {
   );
 }
 
+function toLocalDateTime(iso?: string | null) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function BreakingBannerCard() {
+  const setting = useSetting<Json>('breaking_banner');
+  const save = useSaveSetting('breaking_banner');
+  const [banner, setBanner] = useState<BreakingBannerSetting>({
+    enabled: false,
+    label: 'Breaking',
+    text: '',
+    href: '',
+    expiresAt: '',
+  });
+  const [savedText, setSavedText] = useState('');
+  const [msg, setMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    const d = setting.data as Partial<BreakingBannerSetting> | null;
+    if (d) {
+      setBanner({
+        id: d.id,
+        enabled: Boolean(d.enabled),
+        label: d.label ?? 'Breaking',
+        text: d.text ?? '',
+        href: d.href ?? '',
+        expiresAt: toLocalDateTime(d.expiresAt),
+      });
+      setSavedText(d.text ?? '');
+    }
+  }, [setting.data]);
+
+  async function submit() {
+    const text = banner.text.trim();
+    const id = text !== savedText.trim() || !banner.id ? (globalThis.crypto?.randomUUID?.() ?? `${Date.now()}`) : banner.id;
+    const expiresAt = banner.expiresAt ? new Date(banner.expiresAt).toISOString() : null;
+    const payload: BreakingBannerSetting = {
+      id,
+      enabled: banner.enabled && Boolean(text),
+      label: banner.label || 'Breaking',
+      text,
+      href: banner.href?.trim() || null,
+      expiresAt,
+    };
+    await save.mutateAsync(payload as unknown as Json);
+    setBanner((b) => ({ ...b, id }));
+    setSavedText(text);
+    setMsg('Saved. The alert bar updates within a minute.');
+  }
+
+  return (
+    <Card>
+      <CardHeader title="Breaking news banner" />
+      <div className="flex flex-col gap-4 p-5 pt-2">
+        <Checkbox
+          label="Show breaking news banner site-wide"
+          checked={banner.enabled}
+          onChange={(e) => setBanner((b) => ({ ...b, enabled: e.target.checked }))}
+        />
+        <div className="grid gap-3 sm:grid-cols-[180px_1fr]">
+          <Field label="Label">
+            {({ id }) => (
+              <Select id={id} value={banner.label ?? 'Breaking'} onChange={(e) => setBanner((b) => ({ ...b, label: e.target.value }))}>
+                <option value="Breaking">Breaking</option>
+                <option value="Developing">Developing</option>
+                <option value="Campus Advisory">Campus Advisory</option>
+              </Select>
+            )}
+          </Field>
+          <Field label="Headline">
+            {({ id }) => (
+              <Input
+                id={id}
+                value={banner.text}
+                maxLength={180}
+                placeholder="Urgent campus alert or major developing story…"
+                onChange={(e) => setBanner((b) => ({ ...b, text: e.target.value }))}
+              />
+            )}
+          </Field>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Link" hint="Optional — e.g. /article/slug">
+            {({ id, describedBy }) => (
+              <Input
+                id={id}
+                aria-describedby={describedBy}
+                value={banner.href ?? ''}
+                placeholder="/article/…"
+                onChange={(e) => setBanner((b) => ({ ...b, href: e.target.value }))}
+              />
+            )}
+          </Field>
+          <Field label="Hide automatically after" hint="Optional">
+            {({ id, describedBy }) => (
+              <Input
+                id={id}
+                aria-describedby={describedBy}
+                type="datetime-local"
+                value={banner.expiresAt ?? ''}
+                onChange={(e) => setBanner((b) => ({ ...b, expiresAt: e.target.value }))}
+              />
+            )}
+          </Field>
+        </div>
+        {msg && <Alert tone="success">{msg}</Alert>}
+        <Button className="self-start" loading={save.isPending} onClick={() => void submit()}>
+          Save banner
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
 export function HomeTab() {
   const slots = useHomeSlots();
   if (!slots.data) return <Skeleton className="h-64" />;
@@ -153,6 +272,7 @@ export function HomeTab() {
         return <SlotCard key={name} slot={slot} />;
       })}
       <TickerCard />
+      <BreakingBannerCard />
     </div>
   );
 }
