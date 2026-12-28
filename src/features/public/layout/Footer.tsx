@@ -96,8 +96,14 @@ export function SiteFooter() {
           <p>
             <span className="font-bold text-on-dark">@AMARANTHVSU</span> <span aria-hidden>·</span> © {year} Amaranth · Visayas State University
           </p>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center gap-5">
             <span className="hidden font-bold uppercase tracking-[0.04em] text-on-dark md:inline">{siteHost}</span>
+            <Link to="/editorial-policy" className="hover:text-lime">
+              Editorial Policy
+            </Link>
+            <Link to="/terms" className="hover:text-lime">
+              Terms
+            </Link>
             <Link to="/privacy" className="hover:text-lime">
               Privacy
             </Link>

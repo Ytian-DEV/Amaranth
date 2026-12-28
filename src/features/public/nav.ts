@@ -26,6 +26,7 @@ export const sectionPath = (slug: string) => `/${slug}`;
 export const publicationLinks = [
   { to: '/about', label: 'About Us', short: 'About' },
   { to: '/editorial-board', label: 'Editorial Board', short: 'Editorial Board' },
+  { to: '/editorial-policy', label: 'Editorial Policy', short: 'Policy' },
   { to: '/archives', label: 'Archives', short: 'Archives' },
   { to: '/submit#guidelines', label: 'Submission Guidelines', short: 'Guidelines' },
   { to: '/contact', label: 'Contact Us', short: 'Contact' },

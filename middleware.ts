@@ -28,6 +28,8 @@ const STATIC_META: Record<string, { title: string; description: string; crumb: s
   '/latest': { title: 'Latest Stories', description: 'Everything Amaranth has published, newest first.', crumb: 'Latest Stories' },
   '/about': { title: 'About', description: 'About Amaranth, the official student media organization of Visayas State University.', crumb: 'About' },
   '/editorial-board': { title: 'Editorial Board', description: 'Meet the editors, writers, and advisers behind Amaranth at Visayas State University.', crumb: 'Editorial Board' },
+  '/editorial-policy': { title: 'Editorial Policy', description: 'Amaranth’s editorial independence, sourcing standards, corrections policy, and newsroom ethics.', crumb: 'Editorial Policy' },
+  '/terms': { title: 'Terms of Use', description: 'Terms of use, republication guidelines, and community commenting rules for Amaranth.', crumb: 'Terms of Use' },
   '/privacy': { title: 'Privacy', description: 'What this website records, why, and how long we keep it under the Data Privacy Act of 2012 (RA 10173).', crumb: 'Privacy' },
   '/archives': { title: 'Archives', description: 'Browse every print issue of Amaranth and online stories month by month.', crumb: 'Archives' },
   '/contact': { title: 'Contact Us', description: 'Story tips, corrections, partnerships or questions — contact the Amaranth newsroom.', crumb: 'Contact' },
