@@ -1,0 +1,22 @@
+{
+  "name": "Amaranth — VSU Student Media",
+  "short_name": "Amaranth",
+  "description": "The official student publication of Visayas State University, Baybay City, Leyte.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fafaf7",
+  "theme_color": "#0e5a36",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
