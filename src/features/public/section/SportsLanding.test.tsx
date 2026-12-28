@@ -48,4 +48,48 @@ describe('SportsLanding', () => {
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: fixtureSection.items[0].title })).toBeInTheDocument();
   });
+
+  it('renders the hero heading, quick Salingkusog links, and faction crest rail', () => {
+    renderLanding();
+    expect(screen.getByRole('heading', { level: 1, name: /All Sports News/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Schedule' })).toHaveAttribute('href', '/salingkusog/schedule');
+    expect(screen.getByRole('link', { name: 'Medal Tally' })).toHaveAttribute('href', '/salingkusog');
+    expect(screen.getByRole('link', { name: 'Winners' })).toHaveAttribute('href', '/salingkusog/winners');
+    const factionsNav = screen.getByRole('navigation', { name: 'Salingkusog factions' });
+    expect(within(factionsNav).getByRole('link', { name: 'Primordial Tiamat' })).toHaveAttribute(
+      'href',
+      '/salingkusog/factions/primordial-tiamat',
+    );
+  });
+
+  it('docks 3 quick stories in the hero without duplicating lead or Latest in Sports when 7+ items exist', () => {
+    renderLanding();
+    const hero = screen.getByRole('region', { name: 'Sports highlight' });
+    for (const item of fixtureSection.items.slice(1, 4)) {
+      expect(within(hero).getByRole('link', { name: item.title })).toBeInTheDocument();
+    }
+    const latestSection = screen.getByRole('region', { name: 'Latest in Sports' });
+    for (const item of fixtureSection.items.slice(4, 7)) {
+      expect(within(latestSection).getAllByRole('link', { name: item.title }).length).toBeGreaterThan(0);
+    }
+    for (const item of fixtureSection.items.slice(1, 4)) {
+      expect(within(latestSection).queryByRole('link', { name: item.title })).not.toBeInTheDocument();
+    }
+  });
+
+  it('omits the docked hero strip when fewer than 7 stories are provided', () => {
+    const shortItems = fixtureSection.items.slice(0, 4);
+    renderLanding({ items: shortItems });
+    const hero = screen.getByRole('region', { name: 'Sports highlight' });
+    expect(within(hero).getByRole('heading', { name: shortItems[0].title })).toBeInTheDocument();
+    expect(within(hero).queryByRole('link', { name: shortItems[1].title })).not.toBeInTheDocument();
+    const latestSection = screen.getByRole('region', { name: 'Latest in Sports' });
+    expect(within(latestSection).getAllByRole('link', { name: shortItems[1].title }).length).toBeGreaterThan(0);
+  });
+
+  it('renders an empty state cleanly when there are no stories', () => {
+    renderLanding({ items: [], hasMore: false });
+    expect(screen.getByText('Sports stories will show up here.')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Latest in Sports' })).not.toBeInTheDocument();
+  });
 });
