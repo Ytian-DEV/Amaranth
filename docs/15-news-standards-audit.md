@@ -127,7 +127,7 @@ Priority levels:
 
 | Status | ID | Missing feature | Current state / evidence | Public-news standard target | Priority |
 |---|---|---|---|---|---|
-| [ ] | GAP-21 | **Enforcing Content-Security-Policy (CSP)** | `vercel.json` sends `Content-Security-Policy-Report-Only`. | After verifying zero violations in preview/production reports, switch the header to enforcing `Content-Security-Policy`. | P2 |
+| [x] | GAP-21 | **Enforcing Content-Security-Policy (CSP)** | Switched `vercel.json` from `Content-Security-Policy-Report-Only` to enforcing `Content-Security-Policy` with automated directive verification in `api/_lib/csp.test.ts`. | After verifying zero violations in preview/production reports, switch the header to enforcing `Content-Security-Policy`. | P2 |
 | [ ] | GAP-22 | **PWA manifest & full icon set** | `index.html` only defines `/amaranth-logo.svg` as `<link rel="icon">`. | Add `manifest.webmanifest`, `apple-touch-icon` (`180x180`), and PNG favicon fallbacks (`192x192`, `512x512`, `32x32`) for iOS, Android, and search results. | P2 |
 | [ ] | GAP-23 | **Wordmark font size optimization** | `src/assets/fonts/TrajanPro-Regular.ttf` is ~520 kB uncompressed and preloaded on every page. | Subset to Latin characters and convert to `.woff2` (~25–50 kB) to reduce LCP and mobile bandwidth, updating `vite.config.ts` preload pattern and `@font-face`. | P2 |
 | [ ] | GAP-24 | **Data Privacy Act (RA 10173) completeness** | `src/features/public/about/PrivacyPage.tsx` does not disclose Salingkusog athlete data/photos or name a privacy contact/DPO; no automated retention cleanup for old forms/comments or orphaned `intake` uploads. | Update `/privacy` to cover athlete data, photo consent, and DPO contact; add scheduled retention cleanup jobs for comments, submissions, event reports, contact messages, and orphaned `intake` files. | P1 |
@@ -164,7 +164,7 @@ Priority levels:
 - [x] **GAP-10:** Add a toggleable site-wide Breaking News banner.
 - [x] **GAP-13:** Publish Editorial Standards, Corrections Policy, and Terms of Use pages.
 - [x] **GAP-14:** Replace `ComingSoon` fallbacks in `SalingkusogPage.tsx` with `NotFoundPage`.
-- [ ] **GAP-21:** Enforce `Content-Security-Policy` in `vercel.json` after clean report-only checks.
+- [x] **GAP-21:** Enforce `Content-Security-Policy` in `vercel.json` after clean report-only checks.
 - [ ] **GAP-22:** Add `manifest.webmanifest`, `apple-touch-icon`, and PNG favicon fallbacks.
 - [ ] **GAP-23:** Subset `TrajanPro-Regular.ttf` to Latin `.woff2` and update `@font-face` and Vite preload pattern.
 - [x] **GAP-20:** Add in-app TOTP MFA enrollment/challenge flow for `super_admin` and `editor_in_chief`.
