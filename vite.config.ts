@@ -4,7 +4,14 @@ import react from '@vitejs/plugin-react-swc';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 
-// Preload only the latin variable fonts the first screen uses.
+const FONT_TYPES: Record<string, string> = {
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.ttf': 'font/ttf',
+  '.otf': 'font/otf',
+};
+
+// Preload only the fonts the first screen uses.
 function preloadFonts(patterns: RegExp[]): Plugin {
   return {
     name: 'amaranth:preload-fonts',
@@ -13,11 +20,14 @@ function preloadFonts(patterns: RegExp[]): Plugin {
       order: 'post',
       handler(_html, ctx) {
         const files = Object.keys(ctx.bundle ?? {}).filter((f) => patterns.some((p) => p.test(f)));
-        return files.map((file) => ({
-          tag: 'link',
-          attrs: { rel: 'preload', href: `/${file}`, as: 'font', type: 'font/woff2', crossorigin: '' },
-          injectTo: 'head',
-        }));
+        return files.map((file) => {
+          const ext = path.extname(file).toLowerCase();
+          return {
+            tag: 'link',
+            attrs: { rel: 'preload', href: `/${file}`, as: 'font', type: FONT_TYPES[ext] ?? 'font/woff2', crossorigin: '' },
+            injectTo: 'head',
+          };
+        });
       },
     },
   };
@@ -65,7 +75,7 @@ export default defineConfig({
     devApi(['submit']),
     react(),
     tailwindcss(),
-    preloadFonts([/montserrat-latin-wght-normal-[\w-]+\.woff2$/, /cinzel-latin-700-normal-[\w-]+\.woff2$/]),
+    preloadFonts([/montserrat-latin-wght-normal-[\w-]+\.woff2$/, /TrajanPro-Regular-[\w-]+\.ttf$/]),
   ],
   resolve: {
     alias: [{ find: '@', replacement: path.resolve(__dirname, './src') }],

@@ -47,7 +47,7 @@ function Masthead() {
         <Link to="/" className="flex items-center gap-4" aria-label="Amaranth — front page">
           <LogoMark className="h-[64px] lg:h-[76px]" />
           <span className="flex flex-col gap-0.5">
-            <span className="font-wordmark text-[40px] font-bold leading-none tracking-[0.08em] text-green-900 lg:text-[52px]">
+            <span className="font-wordmark text-[40px] font-normal leading-none tracking-[0.08em] text-green-900 lg:text-[52px]">
               AMARANTH
             </span>
             <span className="text-meta text-ink-muted">The Official Student Media Organization of Visayas State University</span>
@@ -243,7 +243,7 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
     >
       <div className="flex h-full flex-col">
         <div className="flex h-[58px] items-center justify-between border-b border-green-700 px-4">
-          <span className="font-wordmark text-[20px] font-bold tracking-[0.08em] text-lime">AMARANTH</span>
+          <span className="font-wordmark text-[20px] font-normal tracking-[0.08em] text-lime">AMARANTH</span>
           <button type="button" onClick={onClose} className="grid size-10 place-items-center rounded-md hover:bg-green-700" aria-label="Close menu">
             <X className="size-6" aria-hidden />
           </button>
@@ -332,7 +332,7 @@ function MobileHeader() {
           </button>
           <Link to="/" className="flex items-center gap-2 text-green-900" aria-label="Amaranth — front page">
             <LogoMark className="h-7" />
-            <span className="font-wordmark text-[24px] font-bold leading-none tracking-[0.08em]">AMARANTH</span>
+            <span className="font-wordmark text-[24px] font-normal leading-none tracking-[0.08em]">AMARANTH</span>
           </Link>
           <Link to="/search" className="grid size-11 place-items-center rounded-md text-ink hover:bg-paper" aria-label="Search">
             <Search className="size-[22px]" aria-hidden />
