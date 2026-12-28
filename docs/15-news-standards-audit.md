@@ -120,7 +120,7 @@ Priority levels:
 | [x] | GAP-16 | **Audit log viewer UI (`audit_log`)** | Added filterable, paginated `AuditLogTab` (`/admin/settings/audit`) for `super_admin` and `editor_in_chief` with entity, action, actor, date filters, and expandable JSON details. | Add a filterable, paginated Audit Log viewer (actor, action, entity, date range) accessible to `super_admin` and `editor_in_chief`. | P2 |
 | [x] | GAP-17 | **Editorial workflow notifications** | Added additive `staff_notifications` table, RLS, and workflow/intake triggers in `supabase/v2/schema.sql`, `NotificationBell` in `AdminLayout.tsx`, and optional Resend endpoint `api/notify.ts`. | Notify editors/writers on article submission, review return/rejection, publication, and incoming public submissions or comments. | P3 |
 | [x] | GAP-18 | **Self-service staff profile page** | Added `/admin/profile` (`ProfilePage.tsx`) linked from the sidebar user block in `AdminLayout.tsx` so staff can edit their writer profile, bio, avatar, social links, and password. | Add `/admin/profile` for signed-in staff to update personal profile details and change passwords directly. | P3 |
-| [ ] | GAP-19 | **Built-in scheduled-article auto-publisher** | Scheduled publishing relies on an optional manual `pg_cron` job described in `docs/v2/DB.md`, not wired into `schema.sql` or a Vercel Cron endpoint. | Wire automated scheduled publishing directly into `supabase/v2/schema.sql` (`pg_cron`) or a secured Vercel Cron route so scheduled stories publish reliably. | P2 |
+| [x] | GAP-19 | **Built-in scheduled-article auto-publisher** | Wired idempotent `pg_cron` job (`publish-due-articles`) and service-role RPC `publish_due_articles_cron()` into `supabase/v2/schema.sql`, plus `CRON_SECRET`-protected `api/cron-publish.ts` and `vercel.json` cron entry. | Wire automated scheduled publishing directly into `supabase/v2/schema.sql` (`pg_cron`) or a secured Vercel Cron route so scheduled stories publish reliably. | P2 |
 | [ ] | GAP-20 | **Admin MFA enrollment UI** | No in-app TOTP MFA enrollment or challenge flow exists; relies solely on Supabase dashboard configuration. | Provide in-app TOTP MFA enrollment and verification prompts, prioritizing `super_admin` and `editor_in_chief` accounts. | P2 |
 
 ## D. Web platform, security, privacy, performance & DevOps standards
@@ -160,7 +160,7 @@ Priority levels:
 
 - [x] **GAP-15:** Build the Print Issues manager UI (`publication_issues`) in `/admin`.
 - [x] **GAP-16:** Build the Audit Log viewer UI (`audit_log`) in `/admin`.
-- [ ] **GAP-19:** Wire scheduled-article auto-publishing into `schema.sql` (`pg_cron`) or a Vercel Cron endpoint.
+- [x] **GAP-19:** Wire scheduled-article auto-publishing into `schema.sql` (`pg_cron`) or a Vercel Cron endpoint.
 - [x] **GAP-10:** Add a toggleable site-wide Breaking News banner.
 - [x] **GAP-13:** Publish Editorial Standards, Corrections Policy, and Terms of Use pages.
 - [x] **GAP-14:** Replace `ComingSoon` fallbacks in `SalingkusogPage.tsx` with `NotFoundPage`.

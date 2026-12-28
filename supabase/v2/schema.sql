@@ -2245,4 +2245,29 @@ create trigger trg_notify_comment
   after insert on public.article_comments
   for each row execute function app.notify_editors_intake();
 
+-- -----------------------------------------------------------------------------
+-- Built-in scheduled-article auto-publisher (pg_cron + service-role fallback)
+-- -----------------------------------------------------------------------------
+create or replace function public.publish_due_articles_cron()
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  return app.publish_due_articles();
+end;
+$$;
+
+revoke execute on function public.publish_due_articles_cron() from public, anon, authenticated;
+grant execute on function public.publish_due_articles_cron() to service_role;
+
+do $$
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.schedule('publish-due-articles', '*/5 * * * *', 'select app.publish_due_articles()');
+  end if;
+exception when others then null;
+end $$;
+
 commit;
