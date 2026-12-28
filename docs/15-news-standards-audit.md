@@ -139,7 +139,7 @@ Priority levels:
 
 | Status | ID | Missing feature | Current state / evidence | Public-news standard target | Priority |
 |---|---|---|---|---|---|
-| [ ] | GAP-28 | **Contest-aware recap & faction contest history** | Opening `/salingkusog/match/:id` for a contest renders an empty two-sided recap; `src/features/public/salingkusog/factions.ts` lists two-sided matches only (medals are counted). | Show contest line-up/results cleanly on the recap route and include contest entries and placements on faction profiles. | P3 |
+| [x] | GAP-28 | **Contest-aware recap & faction contest history** | `RecapView` now renders a ranked `ContestScoreboard` for contest sessions (`is_contest` / entries) instead of empty TBD sides, and `factionProfile` / `FactionView` include a `Contest results` panel linking to `/salingkusog/match/:id`. | Show contest line-up/results cleanly on the recap route and include contest entries and placements on faction profiles. | P3 |
 | [ ] | GAP-29 | **Score edit audit history & offline scorekeeping** | Only `updated_by` (last editor) is stored on `sk_matches`; scorekeeping requires a live connection. | Record an append-only score/result edit log for accountability; evaluate queued offline writes if venue connectivity is unreliable. | P4 |
 
 # 4. Recommended implementation roadmap (phased checklist)
@@ -179,6 +179,6 @@ Priority levels:
 - [x] **GAP-18:** Add `/admin/profile` self-service staff profile page.
 - [x] **GAP-25 (E2E):** Add Playwright end-to-end tests for critical public and CMS flows.
 - [x] **GAP-26:** Generate `src/lib/database.types.ts` via Supabase CLI.
-- [ ] **GAP-28:** Make `/salingkusog/match/:id` contest-aware and show contest results on faction profiles.
+- [x] **GAP-28:** Make `/salingkusog/match/:id` contest-aware and show contest results on faction profiles.
 - [x] **GAP-27:** Add English / Filipino / Waray UI localization switcher (`I18nProvider` + `EN | FIL | WAR`).
 - [ ] **GAP-29:** Evaluate score-edit audit history and offline scorekeeping based on publication needs.

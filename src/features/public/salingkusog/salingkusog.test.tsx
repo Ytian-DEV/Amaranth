@@ -322,3 +322,60 @@ describe('Venue guide', () => {
     expect(screen.getByText('Pin positions only; the campus map will be added soon.')).toBeInTheDocument();
   });
 });
+
+describe('Contest recap and faction contest history', () => {
+  const contestMatch = {
+    ...skFixture.matches[0],
+    id: 'c1',
+    event_id: 'at-100w',
+    round: 'Final',
+    side_a_id: null,
+    side_b_id: null,
+    score_a: null,
+    score_b: null,
+    winner_side: null,
+    is_contest: true,
+    status: 'final' as const,
+    ended_at: '2026-11-03T06:00:00Z',
+  };
+  const contestEntries = [
+    { id: 'e1', edition_id: 'ed26', match_id: 'c1', faction_id: 'sd', athlete_id: 'a2', lane: 1, result: 12.84, place: null, status: 'ok' as const, created_at: '2026-11-03T00:00:00Z', updated_at: '2026-11-03T06:00:00Z' },
+    { id: 'e2', edition_id: 'ed26', match_id: 'c1', faction_id: 'pt', athlete_id: 'a1', lane: 2, result: 12.97, place: null, status: 'ok' as const, created_at: '2026-11-03T00:00:00Z', updated_at: '2026-11-03T06:00:00Z' },
+    { id: 'e3', edition_id: 'ed26', match_id: 'c1', faction_id: 'cv', athlete_id: 'a3', lane: 3, result: null, place: null, status: 'dnf' as const, created_at: '2026-11-03T00:00:00Z', updated_at: '2026-11-03T06:00:00Z' },
+  ];
+  const contestHub = { ...hub, matches: [...hub.matches, contestMatch], entries: contestEntries };
+
+  it('renders a ranked contest scoreboard instead of TBD sides on RecapView', () => {
+    render(
+      <MemoryRouter>
+        <RecapView match={contestMatch} hub={contestHub} placements={skFixture.placements} athletes={skFixture.athletes} stats={[]} awards={[]} article={null} />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByText('To be decided')).not.toBeInTheDocument();
+    const table = screen.getByRole('table', { name: 'Contest line-up and results' });
+    const rows = within(table).getAllByRole('row');
+    expect(rows[1]).toHaveTextContent('Sylvan Dragons');
+    expect(rows[1]).toHaveTextContent('Jessa Abad');
+    expect(rows[1]).toHaveTextContent('12.84s');
+    expect(rows[2]).toHaveTextContent('Primordial Tiamat');
+    expect(rows[2]).toHaveTextContent('12.97s');
+    expect(rows[3]).toHaveTextContent('DNF');
+  });
+
+  it('includes contest entries in factionProfile and renders Contest results on FactionView', () => {
+    const p = factionProfile('pt', contestHub, skFixture.placements, skFixture.athletes);
+    expect(p.contestResults).toEqual([
+      expect.objectContaining({ matchId: 'c1', place: 2, result: '12.97s', athleteName: 'Marco Villanueva' }),
+    ]);
+
+    render(
+      <MemoryRouter>
+        <FactionView faction={skFixture.factions[0]} hub={contestHub} table={skFixture.medalTable} placements={skFixture.placements} athletes={skFixture.athletes} />
+      </MemoryRouter>,
+    );
+    const panel = screen.getByRole('region', { name: 'Contest results' });
+    expect(within(panel).getByRole('link')).toHaveAttribute('href', '/salingkusog/match/c1');
+    expect(within(panel).getByText('2nd')).toBeInTheDocument();
+    expect(within(panel).getByText('12.97s')).toBeInTheDocument();
+  });
+});

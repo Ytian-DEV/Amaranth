@@ -137,6 +137,33 @@ export function FactionView({ faction, hub, table, placements, athletes, photos 
             )}
           </Panel>
 
+          {p.contestResults.length > 0 && (
+            <Panel id="faction-contests" title="Contest results">
+              <ul>
+                {p.contestResults.map((c) => (
+                  <li key={`${c.matchId}-${c.athleteName ?? c.label}`} className="border-b border-line py-3 last:border-0">
+                    <Link to={`/salingkusog/match/${c.matchId}`} className="flex items-center gap-3 hover:opacity-80 md:gap-4">
+                      <span
+                        className={cn(
+                          'grid min-w-10 shrink-0 place-items-center rounded-[6px] px-1.5 py-1 text-[13px] font-bold',
+                          c.place === 1 ? 'bg-gold/25 text-ink' : c.place === 2 ? 'bg-silver/30 text-ink' : c.place === 3 ? 'bg-bronze/25 text-ink' : 'bg-line text-ink',
+                        )}
+                      >
+                        {c.place !== null ? ordinal(c.place) : c.status !== 'ok' ? c.status.toUpperCase() : '–'}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[11px] font-bold uppercase tracking-[0.99px] text-green-500-text">{c.label}</p>
+                        {c.athleteName && <p className="mt-0.5 truncate text-meta text-ink-muted">{c.athleteName}</p>}
+                      </div>
+                      {c.result && <span className="shrink-0 font-serif text-[18px] font-semibold tabular-nums md:text-[20px]">{c.result}</span>}
+                      <span className="hidden w-12 shrink-0 text-right text-meta text-ink-muted sm:inline">{dayLabel(c.date, false)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+
           <Panel id="faction-sports" title="Medals by sport">
             {p.medalsBySport.length ? (
               <ul className="flex flex-wrap gap-2">
