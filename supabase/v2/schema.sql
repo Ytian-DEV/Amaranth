@@ -221,8 +221,10 @@ create table if not exists public.tags (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   name text not null,
+  description text,
   created_at timestamptz not null default now()
 );
+alter table public.tags add column if not exists description text;
 
 -- -----------------------------------------------------------------------------
 -- Media
@@ -261,12 +263,14 @@ create table if not exists public.contributors (
   position text,
   program text,
   bio text,
+  social_links jsonb not null default '{}'::jsonb check (jsonb_typeof(social_links) = 'object'),
   avatar_asset_id uuid references public.media_assets (id) on delete set null,
   is_public boolean not null default true,
   is_active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+alter table public.contributors add column if not exists social_links jsonb not null default '{}'::jsonb;
 
 -- -----------------------------------------------------------------------------
 -- Print issues (archives)

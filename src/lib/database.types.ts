@@ -100,7 +100,7 @@ export type CategoryRow = {
   updated_at: string;
 };
 
-export type TagRow = { id: string; slug: string; name: string; created_at: string };
+export type TagRow = { id: string; slug: string; name: string; description?: string | null; created_at: string };
 
 export type MediaVariant = { width: number; path: string };
 
@@ -122,6 +122,14 @@ export type MediaAssetRow = {
   updated_at: string;
 };
 
+export type ContributorSocialLinks = {
+  website?: string;
+  x?: string;
+  facebook?: string;
+  instagram?: string;
+  linkedin?: string;
+};
+
 export type ContributorRow = {
   id: string;
   profile_id: string | null;
@@ -131,6 +139,7 @@ export type ContributorRow = {
   position: string | null;
   program: string | null;
   bio: string | null;
+  social_links?: ContributorSocialLinks | null;
   avatar_asset_id: string | null;
   is_public: boolean;
   is_active: boolean;

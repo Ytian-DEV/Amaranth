@@ -1,10 +1,16 @@
 import { ErrorState } from '@/components/ui/Feedback';
+import { env } from '@/lib/env';
 import { usePageMeta } from '@/lib/usePageMeta';
+import { organizationJsonLd, websiteJsonLd } from '../../../../api/_lib/seo.js';
 import { HomeSkeleton, HomeView } from './HomeView';
 import { useHomeData } from './homeData';
 
 export function HomePage() {
-  usePageMeta({ title: null, path: '/' });
+  usePageMeta({
+    title: null,
+    path: '/',
+    jsonLd: [organizationJsonLd(env.siteUrl), websiteJsonLd(env.siteUrl)],
+  });
   const { data, error, isPending, refetch } = useHomeData();
 
   if (isPending) return <HomeSkeleton />;

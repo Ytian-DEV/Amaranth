@@ -1,4 +1,5 @@
 // Building blocks shared by the section landings (Figma page "Sections", 30:107).
+import { Rss } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { SectionHeader, StoryRow } from '@/components/story/Story';
@@ -47,7 +48,17 @@ export function SectionIntro({ section, categories = [], allLabel, children }: {
   return (
     <header className="border-b border-line bg-paper">
       <div className="container-page flex flex-col gap-3.5 pb-7 pt-9 md:pt-12">
-        <Kicker>{section.nav_placement === 'more' ? 'More · Section' : 'Section'}</Kicker>
+        <div className="flex items-center justify-between gap-3">
+          <Kicker>{section.nav_placement === 'more' ? 'More · Section' : 'Section'}</Kicker>
+          <a
+            href={`/rss.xml?section=${encodeURIComponent(section.slug)}`}
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-meta font-semibold text-ink transition-colors hover:border-lime hover-lime"
+            aria-label={`${section.name} RSS feed`}
+          >
+            <Rss className="size-3.5" aria-hidden />
+            RSS
+          </a>
+        </div>
         <h1 className="font-serif text-[44px] font-bold leading-none tracking-[-1px] text-ink md:text-[72px] md:tracking-[-1.44px]">{section.name}</h1>
         {section.description && <p className="max-w-[720px] text-body-m text-ink-muted md:text-body-l">{section.description}</p>}
         <CategoryChips section={section} categories={categories} allLabel={allLabel} className="pt-2.5" />

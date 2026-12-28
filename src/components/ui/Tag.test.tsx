@@ -21,13 +21,16 @@ describe('CategoryPill', () => {
 });
 
 describe('article byline chip', () => {
-  it('reads "via names | Amaranth"', () => {
+  it('reads "via names | Amaranth" and links each author to their profile', () => {
     render(
       <MemoryRouter>
         <ArticleView article={fixtureArticle} url="https://amaranth.example/a" related={[]} />
       </MemoryRouter>,
     );
-    expect(screen.getByText('via')).toBeInTheDocument();
-    expect(screen.getByText('Maria Santos and Paolo Reyes | Amaranth')).toBeInTheDocument();
+    const via = screen.getByText('via');
+    expect(via).toBeInTheDocument();
+    expect(via.parentElement).toHaveTextContent('viaMaria Santos and Paolo Reyes | Amaranth');
+    expect(screen.getAllByRole('link', { name: 'Maria Santos' })[0]).toHaveAttribute('href', '/author/maria-santos');
+    expect(screen.getAllByRole('link', { name: 'Paolo Reyes' })[0]).toHaveAttribute('href', '/author/paolo-reyes');
   });
 });

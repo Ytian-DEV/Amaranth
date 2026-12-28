@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   AppRole,
   ContributorRow,
+  ContributorSocialLinks,
   ContributorType,
   MediaAssetRow,
   ProfileRow,
@@ -109,16 +110,29 @@ export type ContributorInput = {
   position: string;
   program: string;
   bio: string;
+  social_links?: ContributorSocialLinks;
+  hasSocialColumn?: boolean;
   avatar_asset_id: string | null;
   is_public: boolean;
   is_active: boolean;
 };
 
+function cleanSocialLinks(links?: ContributorSocialLinks): ContributorSocialLinks {
+  const out: ContributorSocialLinks = {};
+  if (!links) return out;
+  for (const k of ['website', 'x', 'facebook', 'instagram', 'linkedin'] as const) {
+    const v = links[k]?.trim();
+    if (v) out[k] = v;
+  }
+  return out;
+}
+
 export function useSaveContributor() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async (c: ContributorInput) => {
-      const row = {
+      const cleanedSocial = cleanSocialLinks(c.social_links);
+      const row: Record<string, unknown> = {
         name: c.name.trim(),
         slug: slugify(c.slug || c.name),
         type: c.type,
@@ -129,9 +143,12 @@ export function useSaveContributor() {
         is_public: c.is_public,
         is_active: c.is_active,
       };
+      if (Object.keys(cleanedSocial).length > 0 || c.hasSocialColumn) {
+        row.social_links = cleanedSocial;
+      }
       return c.id
-        ? unwrap(await sb().from('contributors').update(row).eq('id', c.id).select('*').single())
-        : unwrap(await sb().from('contributors').insert(row).select('*').single());
+        ? unwrap(await sb().from('contributors').update(row as Partial<ContributorRow>).eq('id', c.id).select('*').single())
+        : unwrap(await sb().from('contributors').insert(row as Omit<ContributorRow, 'id' | 'created_at' | 'updated_at'>).select('*').single());
     },
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ['contributors'] });

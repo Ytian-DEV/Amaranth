@@ -40,6 +40,12 @@ export function SiteFooter() {
                   </a>
                 </li>
               ))}
+              <li className="flex gap-3">
+                {social.length > 0 && <span aria-hidden className="text-on-dark-muted">·</span>}
+                <a href="/rss.xml" className="text-lime">
+                  RSS Feed
+                </a>
+              </li>
             </ul>
           </div>
 
@@ -72,6 +78,11 @@ export function SiteFooter() {
                   </a>
                 </li>
               ))}
+              <li>
+                <a href="/rss.xml" className="hover:text-lime">
+                  RSS Feed
+                </a>
+              </li>
             </Column>
           </div>
         </div>

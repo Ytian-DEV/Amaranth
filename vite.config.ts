@@ -23,6 +23,23 @@ function preloadFonts(patterns: RegExp[]): Plugin {
   };
 }
 
+// Replaces relative /og-default.jpg in built index.html with an absolute URL when SITE_URL is set.
+function resolveSiteMeta(): Plugin {
+  let siteUrl = '';
+  return {
+    name: 'amaranth:resolve-site-meta',
+    apply: 'build',
+    configResolved(config) {
+      const env = loadEnv(config.mode, config.root, '');
+      siteUrl = (process.env.SITE_URL ?? env.SITE_URL ?? process.env.VITE_SITE_URL ?? env.VITE_SITE_URL ?? '').replace(/\/$/, '');
+    },
+    transformIndexHtml(html) {
+      if (!siteUrl) return html;
+      return html.replace('content="/og-default.jpg"', `content="${siteUrl}/og-default.jpg"`);
+    },
+  };
+}
+
 // `npm run dev` runs api/submit.ts too (Vercel runs it in production), so the public forms work
 // locally. Server env comes from .env / .env.local; the CAPTCHA uses Cloudflare's test keys.
 function devApi(names: string[]): Plugin {
@@ -66,6 +83,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     preloadFonts([/montserrat-latin-wght-normal-[\w-]+\.woff2$/, /cinzel-latin-700-normal-[\w-]+\.woff2$/]),
+    resolveSiteMeta(),
   ],
   resolve: {
     alias: [{ find: '@', replacement: path.resolve(__dirname, './src') }],

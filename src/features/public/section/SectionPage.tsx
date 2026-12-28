@@ -1,8 +1,9 @@
 import { useParams, useSearchParams } from 'react-router-dom';
 import { ErrorState } from '@/components/ui/Feedback';
 import { parsePage } from '@/components/ui/pageWindow';
-import { useDocumentTitle } from '@/lib/useDocumentTitle';
+import { env } from '@/lib/env';
 import { usePageMeta } from '@/lib/usePageMeta';
+import { breadcrumbJsonLd, collectionPageJsonLd } from '../../../../api/_lib/seo.js';
 import { NotFoundPage } from '../NotFoundPage';
 import { SectionSkeleton, SectionView } from './SectionView';
 import { SportsLandingPage } from './SportsLandingPage';
@@ -27,10 +28,24 @@ export function SectionPage() {
   const landing = useSectionLanding(slug, info.data?.section.name, Boolean(Landing));
   const articles = useArticlePage({ section: slug, category, page, enabled: !Landing });
   const activeCategory = info.data?.categories.some((c) => c.slug === category) ? category : null;
+  const sectionName = info.data?.section.name;
+  const sectionDesc = info.data?.section.description;
+  const rssHref = `/rss.xml?section=${encodeURIComponent(slug)}`;
   usePageMeta({
-    title: info.data?.section.name ?? (info.data === null ? 'Page not found' : undefined),
-    description: info.data?.section.description,
+    title: sectionName ?? (info.data === null ? 'Page not found' : undefined),
+    description: sectionDesc,
     path: `/${slug}`,
+    rssHref: sectionName ? rssHref : null,
+    rssTitle: sectionName ? `Amaranth — ${sectionName}` : null,
+    jsonLd: sectionName
+      ? [
+          collectionPageJsonLd(env.siteUrl, { name: sectionName, description: sectionDesc || `${sectionName} stories from Amaranth.`, path: `/${slug}` }),
+          breadcrumbJsonLd(env.siteUrl, [
+            { name: 'Amaranth', path: '/' },
+            { name: sectionName },
+          ]),
+        ]
+      : undefined,
   });
 
   const list = Landing ? landing : articles;
@@ -68,6 +83,7 @@ export function SectionPage() {
       pageCount={articles.data?.pageCount ?? 1}
       total={articles.data?.total ?? 0}
       loading={articles.isPlaceholderData}
+      rssHref={rssHref}
     />
   );
 }
@@ -76,7 +92,20 @@ export function SectionPage() {
 export function LatestPage() {
   const { page } = useListParams();
   const articles = useArticlePage({ section: null, page });
-  useDocumentTitle('Latest stories');
+  usePageMeta({
+    title: 'Latest stories',
+    description: 'Everything Amaranth has published, newest first.',
+    path: '/latest',
+    rssHref: '/rss.xml',
+    rssTitle: 'Amaranth — Latest Stories',
+    jsonLd: [
+      collectionPageJsonLd(env.siteUrl, { name: 'Latest Stories', description: 'Everything Amaranth has published, newest first.', path: '/latest' }),
+      breadcrumbJsonLd(env.siteUrl, [
+        { name: 'Amaranth', path: '/' },
+        { name: 'Latest Stories' },
+      ]),
+    ],
+  });
 
   if (articles.isPending && !articles.data) return <SectionSkeleton />;
   if (articles.error) {
@@ -96,6 +125,7 @@ export function LatestPage() {
       pageCount={articles.data?.pageCount ?? 1}
       total={articles.data?.total ?? 0}
       loading={articles.isPlaceholderData}
+      rssHref="/rss.xml"
     />
   );
 }

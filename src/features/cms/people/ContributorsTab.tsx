@@ -6,7 +6,7 @@ import { Alert, ErrorState, Skeleton } from '@/components/ui/Feedback';
 import { Img } from '@/components/ui/Img';
 import { Modal } from '@/components/ui/Modal';
 import { Pill } from '@/components/ui/StatusPill';
-import type { ContributorType, MediaAssetRow } from '@/lib/database.types';
+import type { ContributorSocialLinks, ContributorType, MediaAssetRow } from '@/lib/database.types';
 import { errorText } from '@/lib/errors';
 import { MediaPickerDialog } from '../media/MediaLibraryPage';
 import { Card } from '../ui';
@@ -34,6 +34,14 @@ function EditContributor({ initial, onClose }: { initial: ContributorWithAvatar 
     position: initial?.position ?? '',
     program: initial?.program ?? '',
     bio: initial?.bio ?? '',
+    social_links: {
+      website: initial?.social_links?.website ?? '',
+      x: initial?.social_links?.x ?? '',
+      facebook: initial?.social_links?.facebook ?? '',
+      instagram: initial?.social_links?.instagram ?? '',
+      linkedin: initial?.social_links?.linkedin ?? '',
+    },
+    hasSocialColumn: Boolean(initial && 'social_links' in initial && initial.social_links !== undefined),
     avatar_asset_id: initial?.avatar_asset_id ?? null,
     is_public: initial?.is_public ?? true,
     is_active: initial?.is_active ?? true,
@@ -42,6 +50,8 @@ function EditContributor({ initial, onClose }: { initial: ContributorWithAvatar 
   const [picking, setPicking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof ContributorInput) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const setSocial = (k: keyof ContributorSocialLinks) => (e: { target: { value: string } }) =>
+    setForm((f) => ({ ...f, social_links: { ...(f.social_links ?? {}), [k]: e.target.value } }));
 
   async function submit() {
     if (form.name.trim().length < 2) return setError('Name is required.');
@@ -51,7 +61,11 @@ function EditContributor({ initial, onClose }: { initial: ContributorWithAvatar 
       onClose();
     } catch (err) {
       const text = errorText(err) ?? '';
-      setError(text.includes('duplicate') ? 'Another contributor already uses that URL name. Change the slug.' : text || 'Couldn’t save.');
+      if (text.includes('social_links') || text.includes('42703')) {
+        setError('Social links require running the additive ALTER TABLE statement for contributors.social_links in Supabase SQL Editor first.');
+      } else {
+        setError(text.includes('duplicate') ? 'Another contributor already uses that URL name. Change the slug.' : text || 'Couldn’t save.');
+      }
     }
   }
 
@@ -114,6 +128,26 @@ function EditContributor({ initial, onClose }: { initial: ContributorWithAvatar 
         <Field label="Short bio">
           {({ id }) => <Textarea id={id} rows={3} value={form.bio} onChange={set('bio')} />}
         </Field>
+        <fieldset className="flex flex-col gap-3 rounded-[12px] border border-line p-4">
+          <legend className="px-1 text-meta font-semibold text-ink-muted">Social &amp; web links (optional)</legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Website">
+              {({ id }) => <Input id={id} type="url" value={form.social_links?.website ?? ''} onChange={setSocial('website')} placeholder="https://…" />}
+            </Field>
+            <Field label="X (Twitter)">
+              {({ id }) => <Input id={id} type="url" value={form.social_links?.x ?? ''} onChange={setSocial('x')} placeholder="https://x.com/…" />}
+            </Field>
+            <Field label="Facebook">
+              {({ id }) => <Input id={id} type="url" value={form.social_links?.facebook ?? ''} onChange={setSocial('facebook')} placeholder="https://facebook.com/…" />}
+            </Field>
+            <Field label="Instagram">
+              {({ id }) => <Input id={id} type="url" value={form.social_links?.instagram ?? ''} onChange={setSocial('instagram')} placeholder="https://instagram.com/…" />}
+            </Field>
+            <Field label="LinkedIn">
+              {({ id }) => <Input id={id} type="url" value={form.social_links?.linkedin ?? ''} onChange={setSocial('linkedin')} placeholder="https://linkedin.com/in/…" />}
+            </Field>
+          </div>
+        </fieldset>
         <div className="flex flex-wrap gap-5">
           <Checkbox label="Show publicly" checked={form.is_public} onChange={(e) => setForm((f) => ({ ...f, is_public: e.target.checked }))} />
           <Checkbox label="Active" checked={form.is_active} onChange={(e) => setForm((f) => ({ ...f, is_active: e.target.checked }))} />
