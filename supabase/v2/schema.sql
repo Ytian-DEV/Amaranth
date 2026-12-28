@@ -2122,4 +2122,127 @@ grant execute on function public.subscribe_newsletter(text, text, text, boolean)
 grant execute on function public.confirm_newsletter(text) to service_role;
 grant execute on function public.unsubscribe_newsletter(text) to service_role;
 
+-- -----------------------------------------------------------------------------
+-- Staff notifications (strictly additive; in-app bell + triggers)
+-- -----------------------------------------------------------------------------
+create table if not exists public.staff_notifications (
+  id uuid primary key default gen_random_uuid(),
+  recipient_id uuid not null references public.profiles (id) on delete cascade,
+  kind text not null,
+  title text not null,
+  body text,
+  href text,
+  read_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists staff_notifications_recipient_idx
+  on public.staff_notifications (recipient_id, read_at, created_at desc);
+
+alter table public.staff_notifications enable row level security;
+
+drop policy if exists notifications_own_read on public.staff_notifications;
+create policy notifications_own_read on public.staff_notifications for select to authenticated
+  using (recipient_id = auth.uid());
+
+drop policy if exists notifications_own_update on public.staff_notifications;
+create policy notifications_own_update on public.staff_notifications for update to authenticated
+  using (recipient_id = auth.uid()) with check (recipient_id = auth.uid());
+
+create or replace function app.notify_article_status()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.status = old.status then
+    return new;
+  end if;
+
+  if new.status = 'submitted' then
+    insert into public.staff_notifications (recipient_id, kind, title, body, href)
+    select p.id, 'article_submitted', 'Article submitted for review', new.title, '/admin/articles/' || new.id
+    from public.profiles p
+    where p.is_active
+      and p.id is distinct from new.updated_by
+      and (
+        p.role in ('super_admin', 'editor_in_chief', 'managing_editor')
+        or (p.role = 'section_editor' and exists (
+          select 1 from public.profile_sections ps where ps.profile_id = p.id and ps.section_id = new.section_id
+        ))
+      );
+  elsif new.status in ('rejected', 'published') and new.created_by is not null and new.created_by is distinct from new.updated_by then
+    insert into public.staff_notifications (recipient_id, kind, title, body, href)
+    values (
+      new.created_by,
+      'article_' || new.status::text,
+      case when new.status = 'published' then 'Article published' else 'Article returned for revision' end,
+      new.title,
+      '/admin/articles/' || new.id
+    );
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_notify_article_status on public.articles;
+create trigger trg_notify_article_status
+  after update of status on public.articles
+  for each row execute function app.notify_article_status();
+
+create or replace function app.notify_editors_intake()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_kind text;
+  v_title text;
+  v_body text;
+  v_href text;
+begin
+  if tg_table_name = 'article_submissions' then
+    v_kind := 'submission_new';
+    v_title := 'New story submission';
+    v_body := new.title;
+    v_href := '/admin/submissions/' || new.id;
+  elsif tg_table_name = 'event_reports' then
+    v_kind := 'event_new';
+    v_title := 'New event report';
+    v_body := new.event_title;
+    v_href := '/admin/events/' || new.id;
+  else
+    if new.status <> 'pending' then
+      return new;
+    end if;
+    v_kind := 'comment_pending';
+    v_title := 'Comment waiting moderation';
+    v_body := left(new.body, 120);
+    v_href := '/admin/settings/comments';
+  end if;
+
+  insert into public.staff_notifications (recipient_id, kind, title, body, href)
+  select p.id, v_kind, v_title, v_body, v_href
+  from public.profiles p
+  where p.is_active and p.role in ('super_admin', 'editor_in_chief', 'managing_editor', 'section_editor');
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_notify_submission on public.article_submissions;
+create trigger trg_notify_submission
+  after insert on public.article_submissions
+  for each row execute function app.notify_editors_intake();
+
+drop trigger if exists trg_notify_event_report on public.event_reports;
+create trigger trg_notify_event_report
+  after insert on public.event_reports
+  for each row execute function app.notify_editors_intake();
+
+drop trigger if exists trg_notify_comment on public.article_comments;
+create trigger trg_notify_comment
+  after insert on public.article_comments
+  for each row execute function app.notify_editors_intake();
+
 commit;

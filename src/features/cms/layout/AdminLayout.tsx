@@ -9,6 +9,7 @@ import { cn } from '@/lib/cn';
 import type { ProfileRow } from '@/lib/database.types';
 import { navFor } from '../nav';
 import { useOnSkTeam } from '../salingkusog/skApi';
+import { NotificationBell } from './NotificationBell';
 import { usePendingCount } from './usePendingCount';
 import { useStaffHeartbeat } from './useStaffHeartbeat';
 
@@ -82,9 +83,12 @@ function ProfileBlock({ profile, onSignOut }: { profile: ShellProfile; onSignOut
 function SidebarContent({ profile, pending, skTeam, onSignOut, onNavigate }: NavProps & { onSignOut: () => void }) {
   return (
     <div className="flex h-full flex-col gap-6 px-5 pb-6 pt-7">
-      <Link to="/admin" onClick={onNavigate} className="text-[24px]" aria-label="Newsroom overview">
-        <Lockup tone="light" subtitle="Newsroom" />
-      </Link>
+      <div className="flex items-center justify-between gap-2">
+        <Link to="/admin" onClick={onNavigate} className="text-[24px]" aria-label="Newsroom overview">
+          <Lockup tone="light" subtitle="Newsroom" />
+        </Link>
+        <NotificationBell enabled dark />
+      </div>
       <nav aria-label="Newsroom" className="flex-1 overflow-y-auto">
         <SidebarNav profile={profile} pending={pending} skTeam={skTeam} onNavigate={onNavigate} />
       </nav>
@@ -149,7 +153,7 @@ export function AdminShell({
         <Link to="/admin" className="text-[20px]" aria-label="Newsroom overview">
           <Lockup tone="light" />
         </Link>
-        <span className="size-11" aria-hidden />
+        <NotificationBell enabled dark />
       </div>
       <dialog
         ref={dialog}
