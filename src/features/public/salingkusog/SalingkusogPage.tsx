@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback';
+import { NotFoundPage } from '../NotFoundPage';
 import { usePageMeta } from '@/lib/usePageMeta';
 import type { SkCategory, SkEditionRow } from '@/lib/database.types';
 import { categoryLabels } from '@/lib/skLabels';
@@ -26,15 +27,6 @@ function HubSkeleton() {
         <Skeleton className="h-8 w-56" />
         <Skeleton className="h-72" />
       </div>
-    </div>
-  );
-}
-
-function ComingSoon({ title }: { title: string }) {
-  return (
-    <div className="container-page py-16">
-      <h2 className="sr-only">{title}</h2>
-      <EmptyState title={`${title} is coming soon`}>We’re still building this page. The medal tally is live now.</EmptyState>
     </div>
   );
 }
@@ -103,7 +95,15 @@ function FactionPage({ hub, table, editionId }: { hub: HubData; table: Parameter
   const photos = useMediaList((results.data?.athletes ?? []).map((a) => a.photo_asset_id));
   const leader = table[0] ? hub.factions.find((f) => f.id === table[0].faction_id) : hub.factions[0];
   const faction = hub.factions.find((f) => f.slug === slug);
-  if (!slug) return leader ? <Navigate to={`/salingkusog/factions/${leader.slug}`} replace /> : <ComingSoon title="Factions" />;
+  if (!slug) {
+    return leader ? (
+      <Navigate to={`/salingkusog/factions/${leader.slug}`} replace />
+    ) : (
+      <div className="container-page py-16">
+        <EmptyState title="No factions listed yet">Participating factions for this edition will appear here.</EmptyState>
+      </div>
+    );
+  }
   if (!faction) return <Navigate to="/salingkusog/factions" replace />;
   if (results.error) return <div className="container-page py-12"><ErrorState error={results.error} onRetry={() => void results.refetch()} /></div>;
   if (!results.data) return <div className="container-page py-12"><Skeleton className="h-96" /></div>;
@@ -119,7 +119,15 @@ function SportPage({ hub, editionId }: { hub: HubData; editionId: string }) {
   const event = events.find((e) => e.slug === params.get('event')) ?? events[0] ?? null;
   const results = useResults(editionId);
   const leaders = useEventLeaders(event?.id);
-  if (!slug) return hub.sports[0] ? <Navigate to={`/salingkusog/sports/${hub.sports[0].slug}`} replace /> : <ComingSoon title="Sports" />;
+  if (!slug) {
+    return hub.sports[0] ? (
+      <Navigate to={`/salingkusog/sports/${hub.sports[0].slug}`} replace />
+    ) : (
+      <div className="container-page py-16">
+        <EmptyState title="No sports listed yet">Sports and events for this edition will appear here.</EmptyState>
+      </div>
+    );
+  }
   if (!sport) return <Navigate to="/salingkusog/sports" replace />;
   if (results.error) return <div className="container-page py-12"><ErrorState error={results.error} onRetry={() => void results.refetch()} /></div>;
   if (!results.data) return <div className="container-page py-12"><Skeleton className="h-96" /></div>;
@@ -135,7 +143,7 @@ function RecapPage({ hub, editionId }: { hub: HubData; editionId: string }) {
   const slug = useArticleSlug(match?.recap_article_id);
   const article = useArticle(slug.data ?? '', !!slug.data);
   const photos = useMediaList((extras.data?.awards ?? []).map((a) => results.data?.athletes.find((x) => x.id === a.athlete_id)?.photo_asset_id));
-  if (!match) return <ComingSoon title="This game" />;
+  if (!match) return <NotFoundPage />;
   const error = results.error ?? extras.error;
   if (error) return <div className="container-page py-12"><ErrorState error={error} onRetry={() => (void results.refetch(), void extras.refetch())} /></div>;
   if (!results.data || !extras.data) return <div className="container-page py-12"><Skeleton className="h-96" /></div>;
@@ -224,7 +232,7 @@ export function SalingkusogPage() {
         <Route path="sports/:slug" element={<SportPage hub={hub.data} editionId={ed.id} />} />
         <Route path="match/:id" element={<RecapPage hub={hub.data} editionId={ed.id} />} />
         <Route path="venues" element={<VenuesPage edition={ed} hub={hub.data} />} />
-        <Route path="*" element={<ComingSoon title="This page" />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </>
   );
