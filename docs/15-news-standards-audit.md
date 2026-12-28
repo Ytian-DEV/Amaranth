@@ -117,7 +117,7 @@ Priority levels:
 | Status | ID | Missing feature | Current state / evidence | Public-news standard target | Priority |
 |---|---|---|---|---|---|
 | [x] | GAP-15 | **Print issues management UI (`publication_issues`)** | Added `/admin/issues` (`IssuesPage.tsx`, `issuesApi.ts`) with PDF/cover uploads, publish toggle, and article linking for publishers. | Add a Print Issues screen in `/admin` allowing publishers to create/edit issues, upload PDFs and cover images, and link articles to issues. | P2 |
-| [ ] | GAP-16 | **Audit log viewer UI (`audit_log`)** | Database triggers write admin/security events to `audit_log` with `is_admin()` read RLS, but there is no `/admin` screen to inspect them. | Add a filterable, paginated Audit Log viewer (actor, action, entity, date range) accessible to `super_admin` and `editor_in_chief`. | P2 |
+| [x] | GAP-16 | **Audit log viewer UI (`audit_log`)** | Added filterable, paginated `AuditLogTab` (`/admin/settings/audit`) for `super_admin` and `editor_in_chief` with entity, action, actor, date filters, and expandable JSON details. | Add a filterable, paginated Audit Log viewer (actor, action, entity, date range) accessible to `super_admin` and `editor_in_chief`. | P2 |
 | [ ] | GAP-17 | **Editorial workflow notifications** | No email or in-app notifications exist (`package.json` has no mail library). | Notify editors/writers on article submission, review return/rejection, publication, and incoming public submissions or comments. | P3 |
 | [ ] | GAP-18 | **Self-service staff profile page** | Staff cannot edit their own display name, bio, avatar, or password inside `/admin` (only via password reset or editors editing `contributors`). | Add `/admin/profile` for signed-in staff to update personal profile details and change passwords directly. | P3 |
 | [ ] | GAP-19 | **Built-in scheduled-article auto-publisher** | Scheduled publishing relies on an optional manual `pg_cron` job described in `docs/v2/DB.md`, not wired into `schema.sql` or a Vercel Cron endpoint. | Wire automated scheduled publishing directly into `supabase/v2/schema.sql` (`pg_cron`) or a secured Vercel Cron route so scheduled stories publish reliably. | P2 |
@@ -159,7 +159,7 @@ Priority levels:
 ## Phase 2 — Half-wired CMS & production web standards
 
 - [x] **GAP-15:** Build the Print Issues manager UI (`publication_issues`) in `/admin`.
-- [ ] **GAP-16:** Build the Audit Log viewer UI (`audit_log`) in `/admin`.
+- [x] **GAP-16:** Build the Audit Log viewer UI (`audit_log`) in `/admin`.
 - [ ] **GAP-19:** Wire scheduled-article auto-publishing into `schema.sql` (`pg_cron`) or a Vercel Cron endpoint.
 - [x] **GAP-10:** Add a toggleable site-wide Breaking News banner.
 - [x] **GAP-13:** Publish Editorial Standards, Corrections Policy, and Terms of Use pages.
