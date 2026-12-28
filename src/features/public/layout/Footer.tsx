@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { LogoMark } from '@/components/ui/Logo';
 import { env } from '@/lib/env';
+import { useI18n } from '@/lib/useI18n';
 import { publicationLinks, sectionPath, useNavSections } from '../nav';
 import { useSocialLinks } from '../settings';
 
@@ -14,6 +15,7 @@ function Column({ title, children }: { title: string; children: React.ReactNode 
 }
 
 export function SiteFooter() {
+  const { t } = useI18n();
   const siteHost = new URL(env.siteUrl).host.replace(/^www\./, '');
   const { primary } = useNavSections();
   const social = useSocialLinks();
@@ -43,14 +45,14 @@ export function SiteFooter() {
               <li className="flex gap-3">
                 {social.length > 0 && <span aria-hidden className="text-on-dark-muted">·</span>}
                 <a href="/rss.xml" className="text-lime">
-                  RSS Feed
+                  {t('rssFeed')}
                 </a>
               </li>
             </ul>
           </div>
 
           <div className="hidden grid-cols-3 gap-8 md:grid">
-            <Column title="Sections">
+            <Column title={t('sections')}>
               {primary.map((s) => (
                 <li key={s.slug}>
                   <Link to={sectionPath(s.slug)} className="hover:text-lime">
@@ -59,7 +61,7 @@ export function SiteFooter() {
                 </li>
               ))}
             </Column>
-            <Column title="The Publication">
+            <Column title={t('thePublication')}>
               {publicationLinks
                 .filter((l) => l.to !== '/archives')
                 .map((l) => (
@@ -70,7 +72,7 @@ export function SiteFooter() {
                   </li>
                 ))}
             </Column>
-            <Column title="Follow">
+            <Column title={t('follow')}>
               {social.map((s) => (
                 <li key={s.platform}>
                   <a href={s.url} target="_blank" rel="noreferrer" className="hover:text-lime">
@@ -80,12 +82,12 @@ export function SiteFooter() {
               ))}
               <li>
                 <Link to="/newsletter" className="hover:text-lime">
-                  Newsletter
+                  {t('newsletter')}
                 </Link>
               </li>
               <li>
                 <a href="/rss.xml" className="hover:text-lime">
-                  RSS Feed
+                  {t('rssFeed')}
                 </a>
               </li>
             </Column>
@@ -99,16 +101,16 @@ export function SiteFooter() {
           <div className="flex flex-wrap items-center gap-5">
             <span className="hidden font-bold uppercase tracking-[0.04em] text-on-dark md:inline">{siteHost}</span>
             <Link to="/editorial-policy" className="hover:text-lime">
-              Editorial Policy
+              {t('editorialPolicy')}
             </Link>
             <Link to="/terms" className="hover:text-lime">
-              Terms
+              {t('terms')}
             </Link>
             <Link to="/privacy" className="hover:text-lime">
-              Privacy
+              {t('privacy')}
             </Link>
             <Link to="/admin/login" className="hidden hover:text-lime md:inline">
-              Staff login
+              {t('staffLogin')}
             </Link>
           </div>
         </div>

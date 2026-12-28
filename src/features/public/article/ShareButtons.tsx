@@ -1,6 +1,7 @@
 import { Check, Facebook, Link2, Printer, Share2 } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/lib/cn';
+import { useI18n } from '@/lib/useI18n';
 import { trackShare } from '../analytics/tracker';
 
 function XIcon({ className }: { className?: string }) {
@@ -24,6 +25,7 @@ const button =
 
 /** Facebook, Messenger, X, copy link, print — and the native share sheet where available. */
 export function ShareButtons({ url, title, className, showPrint = false }: { url: string; title: string; className?: string; showPrint?: boolean }) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const enc = encodeURIComponent;
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
@@ -41,7 +43,7 @@ export function ShareButtons({ url, title, className, showPrint = false }: { url
 
   return (
     <div className={cn('no-print flex items-center gap-2', className)}>
-      <span className="mr-1 text-meta text-ink-muted">Share</span>
+      <span className="mr-1 text-meta text-ink-muted">{t('share')}</span>
       <a
         className={button}
         href={`https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`}
