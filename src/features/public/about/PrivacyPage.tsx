@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { SectionHeader } from '@/components/story/Story';
-import { useDocumentTitle } from '@/lib/useDocumentTitle';
+import { env } from '@/lib/env';
+import { usePageMeta } from '@/lib/usePageMeta';
+import { breadcrumbJsonLd } from '../../../../api/_lib/seo.js';
 import { PageHeader } from '../PageHeader';
 
 function Part({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -15,7 +17,15 @@ function Part({ id, title, children }: { id: string; title: string; children: Re
 
 /** /privacy — what the site records and why (Data Privacy Act of 2012, RA 10173). */
 export function PrivacyPage() {
-  useDocumentTitle('Privacy');
+  usePageMeta({
+    title: 'Privacy',
+    description: 'What Amaranth records, why, how long we keep it, and your rights under the Data Privacy Act of 2012 (RA 10173).',
+    path: '/privacy',
+    jsonLd: breadcrumbJsonLd(env.siteUrl, [
+      { name: 'Amaranth', path: '/' },
+      { name: 'Privacy' },
+    ]),
+  });
   return (
     <div className="pb-16">
       <PageHeader title="Privacy" intro="What this website records, why, and how long we keep it." />
@@ -58,7 +68,29 @@ export function PrivacyPage() {
           <p>
             When you submit a story, propose an event, contact us or comment, we keep what you send, including the name
             and email address you give, so the newsroom can reply and credit you. Only Amaranth editors can see your
-            email address.
+            email address. Rejected or spam comments are purged after 90 days, closed contact messages and intake
+            submissions are cleared after 24 months, and abandoned upload files are purged after 48 hours.
+          </p>
+        </Part>
+
+        <Part id="athletes" title="Salingkusog athletes and photos">
+          <p>
+            During the VSU Intramural Games (Salingkusog), we publish limited sports-coverage details for athletes who
+            compete in public university events: name, faction, academic program/year, match statistics, awards, and
+            optional event photos. We do not collect birth dates, student ID numbers, or eligibility documents on this
+            website.
+          </p>
+          <p>
+            Event photography follows standard campus journalism consent practices. If you are an athlete and would like
+            a photo removed or a detail corrected, <Link to="/contact">contact the newsroom</Link> with the page link.
+          </p>
+        </Part>
+
+        <Part id="newsletter" title="Newsletter subscribers">
+          <p>
+            If you subscribe to Campus News Alerts, we store your email address, optional name, and subscription status
+            solely to send Amaranth digests and breaking campus news. Every message includes a one-click unsubscribe
+            link, and you may remove your address at any time.
           </p>
         </Part>
 
@@ -80,8 +112,14 @@ export function PrivacyPage() {
             correct it, or ask us to delete it. Because reader statistics are anonymous, we usually can’t tell which
             visits are yours, but you can clear this site’s data in your browser at any time to reset your id.
           </p>
+        </Part>
+
+        <Part id="dpo" title="Data Protection Officer and privacy contact">
           <p>
-            For any privacy question, <Link to="/contact">contact the newsroom</Link>.
+            For data access, correction, photo takedown, or privacy complaints, please reach the Amaranth editorial
+            board through our <Link to="/contact">contact form</Link> (subject: “Privacy / Data Request”). Matters
+            involving university-wide data governance may also be escalated to the Visayas State University Data
+            Protection Officer (DPO) office.
           </p>
         </Part>
       </div>
