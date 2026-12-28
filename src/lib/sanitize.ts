@@ -32,8 +32,8 @@ function configure() {
 export function sanitizeArticleHtml(html: string) {
   configure();
   return DOMPurify.sanitize(html, {
-    ADD_TAGS: ['iframe', 'figure', 'figcaption'],
-    ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'target', 'loading'],
+    ADD_TAGS: ['iframe', 'figure', 'figcaption', 'aside', 'cite'],
+    ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'target', 'loading', 'data-callout', 'data-pullquote', 'data-credit', 'colspan', 'rowspan'],
     FORBID_TAGS: ['style', 'form', 'input', 'button'],
     FORBID_ATTR: ['style'],
   });
