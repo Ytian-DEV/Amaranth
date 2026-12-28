@@ -1,11 +1,13 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { ErrorState, Spinner } from '@/components/ui/Feedback';
 import { LogoMark } from '@/components/ui/Logo';
 import type { AppRole } from '@/lib/database.types';
+import { getSupabase } from '@/lib/supabase';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import { useAuth } from './AuthProvider';
+import { MfaChallenge } from './MfaChallenge';
 
 function FullScreen({ children }: { children: ReactNode }) {
   return (
@@ -51,8 +53,28 @@ export function Forbidden({ message = 'Your role doesn’t have access to this p
 export function RequireStaff() {
   const { status, profile, profileLoading, profileError, refreshProfile } = useAuth();
   const location = useLocation();
+  const [mfaState, setMfaState] = useState<'checking' | 'ok' | 'needed'>('ok');
 
-  if (status === 'loading' || profileLoading) {
+  useEffect(() => {
+    if (status !== 'signed-in' || !profile?.is_active) return;
+    let alive = true;
+    setMfaState('checking');
+    void getSupabase()
+      .auth.mfa.getAuthenticatorAssuranceLevel()
+      .then(({ data }) => {
+        if (!alive) return;
+        if (data && data.currentLevel === 'aal1' && data.nextLevel === 'aal2') setMfaState('needed');
+        else setMfaState('ok');
+      })
+      .catch(() => {
+        if (alive) setMfaState('ok');
+      });
+    return () => {
+      alive = false;
+    };
+  }, [status, profile?.id, profile?.is_active]);
+
+  if (status === 'loading' || profileLoading || (status === 'signed-in' && profile?.is_active && mfaState === 'checking')) {
     return (
       <FullScreen>
         <Spinner label="Opening the newsroom" />
@@ -70,6 +92,7 @@ export function RequireStaff() {
     );
   }
   if (!profile || !profile.is_active) return <AccessPending />;
+  if (mfaState === 'needed') return <MfaChallenge onVerified={() => setMfaState('ok')} />;
   return <Outlet />;
 }
 

@@ -5,6 +5,7 @@ import { Field, Input, Textarea } from '@/components/ui/Field';
 import { Alert, Skeleton } from '@/components/ui/Feedback';
 import { Img } from '@/components/ui/Img';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { MfaSection } from '@/features/auth/MfaSection';
 import { roleLabels } from '@/features/auth/permissions';
 import type { ContributorRow, ContributorSocialLinks, MediaAssetRow } from '@/lib/database.types';
 import { errorText } from '@/lib/errors';
@@ -225,6 +226,7 @@ export function ProfilePage() {
               </Button>
             </form>
           </Card>
+          <MfaSection />
         </div>
       </div>
 

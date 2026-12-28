@@ -121,7 +121,7 @@ Priority levels:
 | [x] | GAP-17 | **Editorial workflow notifications** | Added additive `staff_notifications` table, RLS, and workflow/intake triggers in `supabase/v2/schema.sql`, `NotificationBell` in `AdminLayout.tsx`, and optional Resend endpoint `api/notify.ts`. | Notify editors/writers on article submission, review return/rejection, publication, and incoming public submissions or comments. | P3 |
 | [x] | GAP-18 | **Self-service staff profile page** | Added `/admin/profile` (`ProfilePage.tsx`) linked from the sidebar user block in `AdminLayout.tsx` so staff can edit their writer profile, bio, avatar, social links, and password. | Add `/admin/profile` for signed-in staff to update personal profile details and change passwords directly. | P3 |
 | [x] | GAP-19 | **Built-in scheduled-article auto-publisher** | Wired idempotent `pg_cron` job (`publish-due-articles`) and service-role RPC `publish_due_articles_cron()` into `supabase/v2/schema.sql`, plus `CRON_SECRET`-protected `api/cron-publish.ts` and `vercel.json` cron entry. | Wire automated scheduled publishing directly into `supabase/v2/schema.sql` (`pg_cron`) or a secured Vercel Cron route so scheduled stories publish reliably. | P2 |
-| [ ] | GAP-20 | **Admin MFA enrollment UI** | No in-app TOTP MFA enrollment or challenge flow exists; relies solely on Supabase dashboard configuration. | Provide in-app TOTP MFA enrollment and verification prompts, prioritizing `super_admin` and `editor_in_chief` accounts. | P2 |
+| [x] | GAP-20 | **Admin MFA enrollment UI** | Added in-app TOTP enrollment/unenrollment (`MfaSection.tsx` in `/admin/profile`) and AAL2 verification prompt (`MfaChallenge.tsx` in `RequireStaff`). | Provide in-app TOTP MFA enrollment and verification prompts, prioritizing `super_admin` and `editor_in_chief` accounts. | P2 |
 
 ## D. Web platform, security, privacy, performance & DevOps standards
 
@@ -167,7 +167,7 @@ Priority levels:
 - [ ] **GAP-21:** Enforce `Content-Security-Policy` in `vercel.json` after clean report-only checks.
 - [ ] **GAP-22:** Add `manifest.webmanifest`, `apple-touch-icon`, and PNG favicon fallbacks.
 - [ ] **GAP-23:** Subset `TrajanPro-Regular.ttf` to Latin `.woff2` and update `@font-face` and Vite preload pattern.
-- [ ] **GAP-20:** Add in-app TOTP MFA enrollment/challenge flow for `super_admin` and `editor_in_chief`.
+- [x] **GAP-20:** Add in-app TOTP MFA enrollment/challenge flow for `super_admin` and `editor_in_chief`.
 - [ ] **GAP-25 (CI):** Add GitHub Actions workflow running `npm run check` and `npm run db:test` on pull requests.
 
 ## Phase 3 — Editorial growth, reader experience & engineering polish
