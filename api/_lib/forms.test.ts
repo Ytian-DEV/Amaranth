@@ -10,6 +10,11 @@ describe('form api', () => {
       p_name: 'A', p_email: 'a@b.co', p_subject: 'S', p_category: 'general', p_message: 'Hi', p_website: null,
     });
     expect(pickArgs('contact', { p_name: 5 })).toBe('A form field is too long.');
+    expect(pickArgs('newsletter', { p_email: 'reader@vsu.edu.ph', p_name: 'Ana', evil: 1 })).toEqual({
+      p_email: 'reader@vsu.edu.ph',
+      p_name: 'Ana',
+      p_website: null,
+    });
   });
 
   it('checks attachments like the form and the bucket do', () => {

@@ -7,6 +7,7 @@ import { CmsPageHeader } from '../ui';
 import { ContactsTab, GeneralTab, SectionsTab } from './AdminTabs';
 import { HomeTab } from './HomeTab';
 import { CommentsTab, InboxTab } from './ModerationTabs';
+import { SubscribersTab } from './SubscribersTab';
 
 /** /admin/settings/* — tabs depend on the role. */
 export function SettingsPage() {
@@ -15,6 +16,7 @@ export function SettingsPage() {
   const role = profile?.role;
   const tabs = [
     canPublish(role) && { path: 'home', label: 'Front page', element: <HomeTab /> },
+    canPublish(role) && { path: 'subscribers', label: 'Subscribers', element: <SubscribersTab /> },
     isEditor(role) && { path: 'comments', label: 'Comments', element: <CommentsTab /> },
     isEditor(role) && { path: 'inbox', label: 'Inbox', element: <InboxTab /> },
     isAdmin(role) && { path: 'sections', label: 'Sections', element: <SectionsTab /> },

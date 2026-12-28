@@ -79,6 +79,11 @@ export function SiteFooter() {
                 </li>
               ))}
               <li>
+                <Link to="/newsletter" className="hover:text-lime">
+                  Newsletter
+                </Link>
+              </li>
+              <li>
                 <a href="/rss.xml" className="hover:text-lime">
                   RSS Feed
                 </a>

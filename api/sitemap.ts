@@ -1,7 +1,7 @@
 import { sitemapXml, type FeedItem, type SitemapEntry } from './_lib/seo.js';
 import { liveCardsQuery, readEnv, rest, type CardRow } from './_lib/supabaseRest.js';
 
-const STATIC_PATHS = ['/latest', '/salingkusog', '/salingkusog/schedule', '/salingkusog/winners', '/salingkusog/factions', '/salingkusog/sports', '/salingkusog/venues', '/about', '/privacy', '/editorial-board', '/archives', '/contact', '/submit', '/submit/event'];
+const STATIC_PATHS = ['/latest', '/salingkusog', '/salingkusog/schedule', '/salingkusog/winners', '/salingkusog/factions', '/salingkusog/sports', '/salingkusog/venues', '/about', '/privacy', '/editorial-board', '/archives', '/contact', '/newsletter', '/submit', '/submit/event'];
 
 /** /sitemap.xml (rewritten here by vercel.json) */
 export async function GET(request: Request) {

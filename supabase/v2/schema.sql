@@ -1974,4 +1974,152 @@ drop policy if exists v2_intake_editor_delete on storage.objects;
 create policy v2_intake_editor_delete on storage.objects for delete to authenticated
   using (bucket_id = 'intake' and app.is_editor());
 
+-- -----------------------------------------------------------------------------
+-- Newsletter subscribers (strictly additive; double opt-in via /api/submit & /api/newsletter)
+-- -----------------------------------------------------------------------------
+do $$
+begin
+  create type public.newsletter_status as enum ('pending', 'active', 'unsubscribed');
+exception when duplicate_object then null;
+end $$;
+
+create table if not exists public.newsletter_subscribers (
+  id uuid primary key default gen_random_uuid(),
+  email text not null unique,
+  name text,
+  status public.newsletter_status not null default 'pending',
+  confirm_token text not null unique default encode(gen_random_bytes(24), 'hex'),
+  unsubscribe_token text not null unique default encode(gen_random_bytes(24), 'hex'),
+  confirmed_at timestamptz,
+  unsubscribed_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists newsletter_subscribers_status_idx on public.newsletter_subscribers (status, created_at desc);
+
+alter table public.newsletter_subscribers enable row level security;
+
+drop policy if exists newsletter_admin_read on public.newsletter_subscribers;
+create policy newsletter_admin_read on public.newsletter_subscribers for select to authenticated
+  using (app.can_publish());
+
+drop policy if exists newsletter_admin_update on public.newsletter_subscribers;
+create policy newsletter_admin_update on public.newsletter_subscribers for update to authenticated
+  using (app.is_admin()) with check (app.is_admin());
+
+create or replace function public.subscribe_newsletter(
+  p_email text,
+  p_name text default null,
+  p_website text default null,
+  p_auto_confirm boolean default false
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_email text := app.check_email(p_email);
+  v_name text := nullif(btrim(coalesce(p_name, '')), '');
+  v_row public.newsletter_subscribers;
+begin
+  if nullif(p_website, '') is not null then
+    return jsonb_build_object('id', gen_random_uuid(), 'status', case when p_auto_confirm then 'active' else 'pending' end);
+  end if;
+  perform app.rate_limit('newsletter:' || v_email, 3, interval '1 hour');
+
+  insert into public.newsletter_subscribers (email, name, status, confirmed_at)
+  values (
+    v_email,
+    left(v_name, 120),
+    case when p_auto_confirm then 'active'::public.newsletter_status else 'pending'::public.newsletter_status end,
+    case when p_auto_confirm then now() else null end
+  )
+  on conflict (email) do update set
+    name = coalesce(excluded.name, public.newsletter_subscribers.name),
+    status = case
+      when public.newsletter_subscribers.status = 'active' then 'active'::public.newsletter_status
+      when p_auto_confirm then 'active'::public.newsletter_status
+      else 'pending'::public.newsletter_status
+    end,
+    confirm_token = case
+      when public.newsletter_subscribers.status = 'active' then public.newsletter_subscribers.confirm_token
+      else encode(gen_random_bytes(24), 'hex')
+    end,
+    confirmed_at = case
+      when public.newsletter_subscribers.status = 'active' then public.newsletter_subscribers.confirmed_at
+      when p_auto_confirm then now()
+      else null
+    end,
+    unsubscribed_at = null,
+    updated_at = now()
+  returning * into v_row;
+
+  return jsonb_build_object(
+    'id', v_row.id,
+    'status', v_row.status,
+    'confirm_token', v_row.confirm_token,
+    'unsubscribe_token', v_row.unsubscribe_token
+  );
+end;
+$$;
+
+create or replace function public.confirm_newsletter(p_token text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_row public.newsletter_subscribers;
+begin
+  if p_token is null or length(btrim(p_token)) < 16 then
+    raise exception 'Invalid confirmation link.';
+  end if;
+  update public.newsletter_subscribers
+  set status = 'active',
+      confirmed_at = coalesce(confirmed_at, now()),
+      unsubscribed_at = null,
+      updated_at = now()
+  where confirm_token = btrim(p_token)
+  returning * into v_row;
+  if not found then
+    return jsonb_build_object('ok', false);
+  end if;
+  return jsonb_build_object('ok', true, 'email', v_row.email);
+end;
+$$;
+
+create or replace function public.unsubscribe_newsletter(p_token text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_row public.newsletter_subscribers;
+begin
+  if p_token is null or length(btrim(p_token)) < 16 then
+    raise exception 'Invalid unsubscribe link.';
+  end if;
+  update public.newsletter_subscribers
+  set status = 'unsubscribed',
+      unsubscribed_at = now(),
+      updated_at = now()
+  where unsubscribe_token = btrim(p_token)
+  returning * into v_row;
+  if not found then
+    return jsonb_build_object('ok', false);
+  end if;
+  return jsonb_build_object('ok', true, 'email', v_row.email);
+end;
+$$;
+
+revoke execute on function public.subscribe_newsletter(text, text, text, boolean) from public, anon, authenticated;
+revoke execute on function public.confirm_newsletter(text) from public, anon, authenticated;
+revoke execute on function public.unsubscribe_newsletter(text) from public, anon, authenticated;
+grant execute on function public.subscribe_newsletter(text, text, text, boolean) to service_role;
+grant execute on function public.confirm_newsletter(text) to service_role;
+grant execute on function public.unsubscribe_newsletter(text) to service_role;
+
 commit;

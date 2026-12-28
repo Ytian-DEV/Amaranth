@@ -46,6 +46,60 @@ async function save(supabaseUrl: string, serviceKey: string, rpc: string, args: 
   return json(res.status >= 500 ? 502 : 400, { message });
 }
 
+async function sendConfirmationEmail(opts: { to: string; name?: string | null; confirmUrl: string; unsubscribeUrl: string }) {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.MAIL_FROM;
+  if (!apiKey || !from) return false;
+  const greeting = opts.name ? `Hi ${opts.name},` : 'Hello,';
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      from,
+      to: [opts.to],
+      subject: 'Confirm your Amaranth Campus News Alerts subscription',
+      text: `${greeting}\n\nPlease confirm your subscription to Amaranth Campus News Alerts:\n${opts.confirmUrl}\n\nIf you did not request this, you can ignore this email or unsubscribe:\n${opts.unsubscribeUrl}\n`,
+    }),
+  });
+  return res.ok;
+}
+
+async function saveNewsletter(env: { supabaseUrl: string; siteUrl: string }, serviceKey: string, args: Record<string, string | null>) {
+  const hasMail = Boolean(process.env.RESEND_API_KEY && process.env.MAIL_FROM);
+  const res = await fetch(`${env.supabaseUrl}/rest/v1/rpc/subscribe_newsletter`, {
+    method: 'POST',
+    headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ ...args, p_auto_confirm: !hasMail }),
+  });
+  const text = await res.text();
+  if (!res.ok) {
+    let message = 'Couldn’t subscribe. Please try again.';
+    try {
+      message = (JSON.parse(text) as { message?: string }).message ?? message;
+    } catch {
+      /* keep generic */
+    }
+    return json(res.status >= 500 ? 502 : 400, { message });
+  }
+  const data = (text ? JSON.parse(text) : {}) as {
+    id?: string;
+    status?: string;
+    confirm_token?: string;
+    unsubscribe_token?: string;
+  };
+  let requiresConfirmation = false;
+  if (hasMail && data.status === 'pending' && data.confirm_token && data.unsubscribe_token && args.p_email) {
+    const sent = await sendConfirmationEmail({
+      to: args.p_email,
+      name: args.p_name,
+      confirmUrl: `${env.siteUrl}/newsletter/confirm?token=${encodeURIComponent(data.confirm_token)}`,
+      unsubscribeUrl: `${env.siteUrl}/newsletter/unsubscribe?token=${encodeURIComponent(data.unsubscribe_token)}`,
+    }).catch(() => false);
+    requiresConfirmation = sent;
+  }
+  return json(200, { id: data.id ?? null, status: data.status ?? 'active', requiresConfirmation });
+}
+
 export async function POST(request: Request) {
   const env = readEnv(request.url);
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -80,6 +134,9 @@ export async function POST(request: Request) {
   // step 1: the CAPTCHA
   if (!(await verifyTurnstile(body.token, secret, clientIp(request)))) {
     return json(403, { message: 'Please complete the security check and try again.' });
+  }
+  if (kind === 'newsletter') {
+    return saveNewsletter(env, serviceKey, args);
   }
   if (!files.length || !form.folder) {
     return save(env.supabaseUrl, serviceKey, form.rpc, form.folder ? { ...args, p_files: [] } : args);
