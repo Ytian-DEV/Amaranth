@@ -131,7 +131,7 @@ Priority levels:
 | [x] | GAP-22 | **PWA manifest & full icon set** | Added `public/manifest.webmanifest`, generated `favicon-32x32.png`, `apple-touch-icon.png` (180×180), `icon-192.png`, and `icon-512.png` from `amaranth-logo.svg`, and linked them in `index.html`. | Add `manifest.webmanifest`, `apple-touch-icon` (`180x180`), and PNG favicon fallbacks (`192x192`, `512x512`, `32x32`) for iOS, Android, and search results. | P2 |
 | [x] | GAP-23 | **Wordmark font size optimization** | Subsetted `TrajanPro-Regular.ttf` (519.6 kB) to Latin and converted to `src/assets/fonts/TrajanPro-Regular.woff2` (32.8 kB, 93.7% reduction); updated `tokens.css` and `vite.config.ts` preload. | Subset to Latin characters and convert to `.woff2` (~25–50 kB) to reduce LCP and mobile bandwidth, updating `vite.config.ts` preload pattern and `@font-face`. | P2 |
 | [x] | GAP-24 | **Data Privacy Act (RA 10173) completeness** | Updated `PrivacyPage.tsx` with Salingkusog athlete/photo disclosure, newsletter section, and DPO contact (`#dpo`); added `app.cleanup_retention()` and nightly `pg_cron` job in `supabase/v2/schema.sql`. | Update `/privacy` to cover athlete data, photo consent, and DPO contact; add scheduled retention cleanup jobs for comments, submissions, event reports, contact messages, and orphaned `intake` files. | P1 |
-| [ ] | GAP-25 | **CI/CD pipeline & end-to-end tests** | `.github/` contains prompts only (no workflows); no Playwright E2E browser tests exist. | Add GitHub Actions running `npm run check` and `npm run db:test` on PRs, plus Playwright E2E tests covering reading, search, intake, login, publishing, and Salingkusog flows. | P2 |
+| [x] | GAP-25 | **CI/CD pipeline & end-to-end tests** | Added `.github/workflows/ci.yml` (`web`, `database`, and `e2e` jobs), `playwright.config.ts`, `e2e/smoke.spec.ts`, and `npm run test:e2e`. | Add GitHub Actions running `npm run check` and `npm run db:test` on PRs, plus Playwright E2E tests covering reading, search, intake, login, publishing, and Salingkusog flows. | P2 |
 | [ ] | GAP-26 | **Generated database types** | `src/lib/database.types.ts` is hand-maintained and can drift from `supabase/v2/*.sql`. | Generate types directly from the PostgreSQL schema via Supabase CLI and verify sync in CI. | P3 |
 | [ ] | GAP-27 | **Multilingual support (Filipino / Waray)** | Interface is English-only. | Consider localized UI strings and/or bilingual article metadata if Filipino and Waray readership is targeted. | P4 |
 
@@ -168,7 +168,7 @@ Priority levels:
 - [x] **GAP-22:** Add `manifest.webmanifest`, `apple-touch-icon`, and PNG favicon fallbacks.
 - [x] **GAP-23:** Subset `TrajanPro-Regular.ttf` to Latin `.woff2` and update `@font-face` and Vite preload pattern.
 - [x] **GAP-20:** Add in-app TOTP MFA enrollment/challenge flow for `super_admin` and `editor_in_chief`.
-- [ ] **GAP-25 (CI):** Add GitHub Actions workflow running `npm run check` and `npm run db:test` on pull requests.
+- [x] **GAP-25 (CI):** Add GitHub Actions workflow running `npm run check` and `npm run db:test` on pull requests.
 
 ## Phase 3 — Editorial growth, reader experience & engineering polish
 
@@ -177,7 +177,7 @@ Priority levels:
 - [x] **GAP-12:** Add reading progress bar, text-size toggle, and optional dark reading mode.
 - [x] **GAP-17:** Add email and/or in-app workflow notifications.
 - [x] **GAP-18:** Add `/admin/profile` self-service staff profile page.
-- [ ] **GAP-25 (E2E):** Add Playwright end-to-end tests for critical public and CMS flows.
+- [x] **GAP-25 (E2E):** Add Playwright end-to-end tests for critical public and CMS flows.
 - [ ] **GAP-26:** Generate `src/lib/database.types.ts` via Supabase CLI.
 - [ ] **GAP-28:** Make `/salingkusog/match/:id` contest-aware and show contest results on faction profiles.
 - [ ] **GAP-27 & GAP-29:** Evaluate Filipino/Waray localization, score-edit audit history, and offline scorekeeping based on publication needs.
