@@ -8,10 +8,12 @@ import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/format';
 import { manilaDate } from '@/lib/manila';
 import { sanitizeArticleHtml } from '@/lib/sanitize';
+import { entryStatusShort, formatResult, rankEntries } from '@/lib/skContests';
 import { awardKindLabels } from '@/lib/skLabels';
+import { ordinal } from './factions';
 import { clockLabel, readableOn } from './hub';
 import { eventRecord, sideTitle, statShares } from './recap';
-import { FactionBadge } from './SkBits';
+import { FactionBadge, MedalChip } from './SkBits';
 import type { HubData } from './skData';
 
 type Faction = HubData['factions'][number];
@@ -163,6 +165,100 @@ function AwardCard({ award, athlete, faction, photo, logos }: { award: SkAwardRo
   );
 }
 
+function ContestScoreboard({ match, hub, athletes }: { match: SkMatchRow; hub: HubData; athletes: SkAthleteRow[] }) {
+  const event = hub.events.find((e) => e.id === match.event_id);
+  const sport = hub.sports.find((s) => s.id === event?.sport_id);
+  const venue = hub.venues.find((v) => v.id === match.venue_id);
+  const eventLabel = event?.name.includes('·') ? event.name : `${sport?.name ?? ''} · ${event?.name ?? ''}`;
+  const sessionEntries = (hub.entries ?? []).filter((e) => e.match_id === match.id);
+  const ranked = event ? rankEntries(event, sessionEntries) : sessionEntries.map((e) => ({ ...e, rank: e.place }));
+  const factionOf = (id: string) => hub.factions.find((f) => f.id === id);
+  const athleteOf = (id: string | null) => (id ? athletes.find((a) => a.id === id) : undefined);
+  const pill =
+    match.status === 'live' ? 'bg-alert text-on-dark' : match.status === 'final' ? 'bg-green-soft text-green-700' : 'bg-lime-soft text-lime-dark-text';
+  const pillText = match.status === 'live' ? `● Live${match.live_note ? ` · ${match.live_note}` : ''}` : match.status === 'final' ? 'Final' : match.status;
+  const isJudged = event?.format === 'judged';
+
+  return (
+    <section aria-labelledby="recap-score" className="bg-night text-on-dark">
+      <div className="container-page flex flex-col items-center gap-6 py-7 md:gap-7 md:py-9">
+        <nav aria-label="Breadcrumb" className="text-meta text-on-dark-muted">
+          <ol className="flex flex-wrap justify-center gap-x-2">
+            <li><Link to="/salingkusog/schedule" className="hover:text-lime hover:underline">Schedule &amp; Results</Link> /</li>
+            <li>{sport ? <Link to={`/salingkusog/sports/${sport.slug}${event ? `?event=${event.slug}` : ''}`} className="hover:text-lime hover:underline">{eventLabel}</Link> : eventLabel}{match.round && ' /'}</li>
+            {match.round && <li aria-current="page">{match.round}</li>}
+          </ol>
+        </nav>
+        <div className="flex flex-col items-center gap-2 text-center">
+          <span className={cn('rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.99px]', pill)}>{pillText}</span>
+          <h2 id="recap-score" className="font-serif text-[28px] font-bold leading-tight md:text-[42px]">
+            {eventLabel}
+            {match.round && <span className="text-on-dark-muted"> · {match.round}</span>}
+          </h2>
+          <p className="text-meta text-on-dark-muted">
+            {formatDate(match.scheduled_at)} · {clockLabel(match.scheduled_at)}
+            {venue && ` · ${venue.name}`}
+          </p>
+        </div>
+
+        <div data-scroll-x className="w-full max-w-[820px] overflow-x-auto rounded-[12px] bg-night-2">
+          {ranked.length > 0 ? (
+            <table className="w-full min-w-[420px] text-left text-[14px] tabular-nums">
+              <caption className="sr-only">Contest line-up and results</caption>
+              <thead className="border-b border-on-dark/10 text-[11px] font-bold uppercase tracking-[0.99px] text-on-dark-muted">
+                <tr>
+                  <th scope="col" className="w-20 px-4 py-3">Place</th>
+                  <th scope="col" className="px-4 py-3">Competitor</th>
+                  {!isJudged && <th scope="col" className="px-4 py-3 text-right">Result</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {ranked.map((e) => {
+                  const athlete = athleteOf(e.athlete_id);
+                  const medal = match.status === 'final' && e.rank === 1 ? 'gold' : match.status === 'final' && e.rank === 2 ? 'silver' : match.status === 'final' && e.rank === 3 ? 'bronze' : null;
+                  const resultText = e.status !== 'ok' ? entryStatusShort[e.status] : formatResult(e.result, event?.result_unit ?? null) || '–';
+                  return (
+                    <tr key={e.id} className="border-t border-on-dark/10 first:border-t-0">
+                      <td className="px-4 py-3 font-serif font-semibold">
+                        {medal ? (
+                          <MedalChip medal={medal} count={e.rank!} />
+                        ) : e.rank !== null ? (
+                          <span className="text-on-dark">{ordinal(e.rank)}</span>
+                        ) : e.status !== 'ok' ? (
+                          <span className="text-meta uppercase text-on-dark-muted">{entryStatusShort[e.status]}</span>
+                        ) : (
+                          <span className="text-on-dark-muted">–</span>
+                        )}
+                      </td>
+                      <th scope="row" className="px-4 py-3 font-normal">
+                        <div className="flex flex-col gap-0.5">
+                          <FactionBadge faction={factionOf(e.faction_id)} logos={hub.logos} theme="dark" nameClassName="text-[15px] font-semibold" />
+                          {!event?.is_team && athlete && (
+                            <span className="pl-7 text-meta text-on-dark-muted">{athlete.name}</span>
+                          )}
+                        </div>
+                      </th>
+                      {!isJudged && (
+                        <td className={cn('px-4 py-3 text-right font-semibold', e.rank === 1 && match.status === 'final' ? 'text-lime' : e.status !== 'ok' ? 'text-on-dark-muted' : 'text-on-dark')}>
+                          {resultText}
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          ) : (
+            <p className="px-6 py-8 text-center text-body-m text-on-dark-muted">
+              The line-up for this contest will appear here once published.
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function RecapView({ match, hub, placements, athletes, stats, awards, photos = [], article }: {
   match: SkMatchRow;
   hub: HubData;
@@ -178,17 +274,29 @@ export function RecapView({ match, hub, placements, athletes, stats, awards, pho
   const athlete = (id: string) => athletes.find((x) => x.id === id);
   const statKeys = [...new Set(stats.flatMap((s) => Object.keys(s.stats)))].slice(0, 6);
   const day = manilaDate(match.scheduled_at);
+  const isContest =
+    match.is_contest || (!match.side_a_id && !match.side_b_id && (hub.entries ?? []).some((e) => e.match_id === match.id));
 
   return (
     <>
-      <Scoreboard match={match} hub={hub} placements={placements} />
+      {isContest ? (
+        <ContestScoreboard match={match} hub={hub} athletes={athletes} />
+      ) : (
+        <Scoreboard match={match} hub={hub} placements={placements} />
+      )}
       <div className="container-page grid gap-8 pb-16 pt-8 md:pb-20 md:pt-12 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10">
         <div className="flex min-w-0 flex-col gap-8">
           {article ? (
             <Article article={article} />
           ) : (
             <p className="rounded-[12px] border border-dashed border-line px-6 py-10 text-center text-body-m text-ink-muted">
-              {match.status === 'final' ? 'The Amaranth sports desk’s recap of this game will appear here.' : 'Follow the score live here; the recap comes after the final buzzer.'}
+              {match.status === 'final'
+                ? isContest
+                  ? 'The Amaranth sports desk’s recap of this event will appear here.'
+                  : 'The Amaranth sports desk’s recap of this game will appear here.'
+                : isContest
+                  ? 'Follow the results live here; the recap comes after the final heat.'
+                  : 'Follow the score live here; the recap comes after the final buzzer.'}
             </p>
           )}
 
@@ -233,7 +341,7 @@ export function RecapView({ match, hub, placements, athletes, stats, awards, pho
             return <AwardCard key={aw.id} award={aw} athlete={ath} faction={side(ath?.faction_id ?? null)} photo={photos.find((ph) => ph.id === ath?.photo_asset_id)} logos={hub.logos} />;
           })}
 
-          {match.team_stats.length > 0 && (
+          {!isContest && match.team_stats.length > 0 && (
             <section aria-labelledby="recap-team" className="flex flex-col gap-4 rounded-[14px] border border-line bg-surface p-5">
               <div className="flex items-center justify-between gap-3">
                 <FactionBadge faction={a} logos={hub.logos} showName={false} />

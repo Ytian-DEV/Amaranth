@@ -1,6 +1,7 @@
 // Faction profile: everything computed from games and results already loaded for the hub.
-import type { SkAthleteRow, SkMedal, SkPlacementRow } from '@/lib/database.types';
+import type { SkAthleteRow, SkEntryStatus, SkMedal, SkPlacementRow } from '@/lib/database.types';
 import { manilaDate } from '@/lib/manila';
+import { entryStatusShort, formatResult, rankEntries } from '@/lib/skContests';
 import type { HubData } from './skData';
 
 export type RecentResult = {
@@ -10,6 +11,16 @@ export type RecentResult = {
   opponentId: string;
   score: string;
   date: string;
+};
+
+export type ContestResult = {
+  matchId: string;
+  label: string;
+  place: number | null;
+  status: SkEntryStatus;
+  result: string | null;
+  date: string;
+  athleteName: string | null;
 };
 
 export type HeadToHead = { opponentId: string; wins: number; losses: number };
@@ -79,7 +90,41 @@ export function factionProfile(factionId: string, hub: HubData, placements: SkPl
     .sort((a, b) => b.gold - a.gold || b.silver - a.silver || b.bronze - a.bronze || a.athlete.name.localeCompare(b.athlete.name))
     .slice(0, 3);
 
-  return { recent, headToHead, medalsBySport, topAthletes };
+  const contestResults: ContestResult[] = (hub.entries ?? [])
+    .filter((e) => e.faction_id === factionId)
+    .flatMap((entry) => {
+      const m = hub.matches.find((x) => x.id === entry.match_id && x.status === 'final');
+      if (!m) return [];
+      const ev = event(m.event_id);
+      const session = (hub.entries ?? []).filter((x) => x.match_id === m.id);
+      const ranked = ev ? rankEntries(ev, session) : session.map((x) => ({ ...x, rank: x.place }));
+      const mineEntry = ranked.find((x) => x.id === entry.id);
+      const place = mineEntry?.rank ?? entry.place ?? null;
+      const athleteName = !ev?.is_team && entry.athlete_id ? (athletes.find((a) => a.id === entry.athlete_id)?.name ?? null) : null;
+      const result =
+        entry.status !== 'ok'
+          ? entryStatusShort[entry.status]
+          : ev?.format === 'judged'
+            ? null
+            : formatResult(entry.result, ev?.result_unit ?? null) || null;
+      return [
+        {
+          matchId: m.id,
+          label: [eventLabel(m.event_id), m.round].filter(Boolean).join(' · '),
+          place,
+          status: entry.status,
+          result,
+          date: manilaDate(m.ended_at ?? m.scheduled_at),
+          athleteName,
+          sortKey: m.ended_at ?? m.scheduled_at,
+        },
+      ];
+    })
+    .sort((a, b) => b.sortKey.localeCompare(a.sortKey))
+    .slice(0, recentLimit)
+    .map(({ sortKey: _, ...rest }) => rest);
+
+  return { recent, contestResults, headToHead, medalsBySport, topAthletes };
 }
 
 export const ordinal = (n: number) => `${n}${n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th'}`;
