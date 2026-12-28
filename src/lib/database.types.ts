@@ -924,6 +924,7 @@ export type Database = {
       revision_kind: RevisionKind;
       comment_status: CommentStatus;
       intake_status: IntakeStatus;
+      newsletter_status: NewsletterStatus;
       contact_category: ContactCategory;
       contact_status: ContactStatus;
       issue_type: IssueType;
