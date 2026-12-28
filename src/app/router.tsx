@@ -38,6 +38,7 @@ const adminRoutes: RouteObject[] = [
           { path: 'settings/*', lazy: async () => ({ Component: (await import('@/features/cms/settings/SettingsPage')).SettingsPage }) },
           { path: '*', element: <Navigate to="/admin" replace /> },
           { path: 'staff/*', lazy: async () => ({ Component: (await import('@/features/cms/people/PeoplePage')).PeoplePage }) },
+          { path: 'profile', lazy: async () => ({ Component: (await import('@/features/cms/people/ProfilePage')).ProfilePage }) },
           { path: 'media', lazy: async () => ({ Component: (await import('@/features/cms/media/MediaLibraryPage')).MediaLibraryPage }) },
           {
             path: 'issues',

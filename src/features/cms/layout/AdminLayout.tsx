@@ -60,13 +60,15 @@ function SidebarNav({ profile, pending, skTeam, onNavigate }: NavProps) {
 function ProfileBlock({ profile, onSignOut }: { profile: ShellProfile; onSignOut: () => void }) {
   return (
     <div className="flex items-center gap-2.5 border-t border-green-700 pt-4">
-      <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-green-500 text-[13px] font-semibold text-on-dark">
-        {profile.avatar_url ? <img src={profile.avatar_url} alt="" className="size-full object-cover" /> : initials(profile.display_name)}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[14px] font-semibold text-on-dark">{profile.display_name}</p>
-        <p className="truncate text-meta font-normal text-on-dark-muted">{roleLabels[profile.role]}</p>
-      </div>
+      <Link to="/admin/profile" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md py-1 hover:bg-green-800/70">
+        <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-green-500 text-[13px] font-semibold text-on-dark">
+          {profile.avatar_url ? <img src={profile.avatar_url} alt="" className="size-full object-cover" /> : initials(profile.display_name)}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[14px] font-semibold text-on-dark">{profile.display_name}</p>
+          <p className="truncate text-meta font-normal text-on-dark-muted">{roleLabels[profile.role]}</p>
+        </div>
+      </Link>
       <button
         type="button"
         onClick={onSignOut}
